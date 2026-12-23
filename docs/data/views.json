@@ -1,0 +1,53 @@
+{
+ "irises": {
+  "whole": {
+   "image": "img/irises.jpg",
+   "mask": "img/irises-mask.png",
+   "width": 1600,
+   "height": 1269
+  },
+  "close": {
+   "image": "img/irises-close.jpg",
+   "mask": "img/irises-close-mask.png",
+   "width": 1500,
+   "height": 1050
+  },
+  "matchScore": 0.808
+ },
+ "roses": {
+  "whole": {
+   "image": "img/roses.jpg",
+   "mask": "img/roses-mask.png",
+   "width": 1267,
+   "height": 1600
+  },
+  "close": {
+   "image": "img/roses-close.jpg",
+   "mask": "img/roses-close-mask.png",
+   "width": 1083,
+   "height": 1216
+  },
+  "matchScore": 0.852,
+  "mappedBox": [
+   0.0,
+   0.234,
+   0.342,
+   0.304
+  ]
+ },
+ "mignon": {
+  "whole": {
+   "image": "img/mignon.jpg",
+   "mask": "img/mignon-mask.png",
+   "width": 1338,
+   "height": 1700
+  },
+  "close": {
+   "image": "img/mignon-close.jpg",
+   "mask": "img/mignon-close-mask.png",
+   "width": 1240,
+   "height": 1062
+  },
+  "matchScore": 0.909
+ }
+}

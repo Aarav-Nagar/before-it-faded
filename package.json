@@ -1,0 +1,11 @@
+{
+  "name": "before-it-faded",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/core.test.mjs",
+    "validate": "node tools/validate.mjs",
+    "check": "python tools/check.py",
+    "serve": "python -m http.server 8000 --directory docs"
+  }
+}

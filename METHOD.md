@@ -24,7 +24,7 @@ The app adds back colour that published research says was lost, and shows what m
 |---|---|---|
 | Eosin (geranium lake) | Measured absorption of eosin Y dye dissolved in basic ethanol (PhotochemCAD, via omlc.org) | Measured, but dye in liquid, not lake in oil |
 | Brazilwood lake | Bell curve centred at 560 nm, the peak reported for an alum lake of sappanwood | Peak measured by others; shape is our choice |
-| Yellow lake | Bell curve centred at 380 nm (weld's luteolin is detected at 350 nm; lakes absorb further into violet) | Our estimate |
+| Yellow lake | Bell curve centred at 420 nm (weld's luteolin is detected at 350 nm; lakes absorb further into violet and blue) | Our estimate |
 | Madder lake | Bell curve centred near 525 nm, between the two bands reported for madder | Positions published; shape is our choice |
 | Orpiment | Step from dark to bright around 480 nm, the inflection point reported for orpiment | Position measured by others; shape is our choice |
 
@@ -73,3 +73,27 @@ These tests check the colour path, not the speed of fading, and they use madder 
 eosin in oil. No published numbers for the reconstructions of our three paintings were found, so
 for those we only check direction: the model should turn the Irises background from near white
 toward pink and blue petals toward purple.
+
+## Changes after the first commit
+
+Made while building the first screen, before the validation data was downloaded.
+
+* Yellow lake curve moved from 380 to 420 nm: at 380 nm it made no visible difference on an
+  ochre underpaint, which already absorbs violet.
+* Restoring orpiment uses a paint that scatters 4 times as strongly as the layer now showing
+  (our estimate). With equal scattering the highlights stayed ochre, not the bright yellow the
+  research describes.
+
+
+## Notes from the validation run
+
+The covered section had three repeated lightness columns. The [report](VALIDATION.md) gives priority to the two conditions with directly observed coordinates, and labels the planned covered comparisons as exploratory. It reports an additional madder-curve removal check and an inverse sRGB baseline. All fitted amounts were selected with knowledge of the target swatch. The 3,000-hour exposure year is an assumption. The history slider is independent of that clock.
+
+## Change after the validation run
+
+* The petal strength in *Irises* went from 0.9 to 7. The bromine map is faint over most petals (its
+  median weight is about 0.28), so at 0.9 the swatches still read as blue while the research
+  describes purple. We compared 0.9, 2, 3, 4.5, 7, 10 and 14 by eye and chose 7 because purple is
+  visible in the mapped petals. This is a choice of appearance. It is not a measurement, and it does
+  not affect the madder comparison, which does not use this number.
+* The colour swatches show the twentieth of each area that changes most. The rest changes less.

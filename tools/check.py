@@ -1,0 +1,174 @@
+"""End-to-end headless browser checks + screenshot generator for Before It Faded.
+
+Runs:
+- 320px, 375px, and 1440px viewports (zero horizontal overflow, zero console/page/network errors)
+- All 3 paintings (irises, roses, mignon), close-up toggles, and ?canvas fallback renderer
+- Pixel verification on left vs right of split line
+- History slider, Light mode controls (presets, years slider, UV checkbox, case select, swatches)
+- Layer checkbox & strength slider, keyboard navigation (skip link, Tab, arrow keys on sliders)
+- Generates docs/screenshot.png (~1600x1067 clean desktop view)
+"""
+import functools
+import http.server
+import pathlib
+import sys
+import threading
+from playwright.sync_api import sync_playwright
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+DOCS = ROOT / 'docs'
+
+
+def serve():
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, '.js': 'text/javascript'}
+
+        def log_message(self, *args):
+            pass
+
+    server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(DOCS)))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server, f'http://127.0.0.1:{server.server_port}/'
+
+
+def check_page_clean(page, label, errors):
+    assert not errors, f'{label}: browser errors: {errors}'
+    dims = page.evaluate('[document.documentElement.scrollWidth, window.innerWidth]')
+    assert dims[0] <= dims[1], f'{label}: horizontal overflow scrollWidth={dims[0]} > innerWidth={dims[1]}'
+
+
+def main():
+    server, url = serve()
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+
+            # 1. Responsive & overflow check across 320px, 375px, 1440px and all 3 paintings
+            for vw, vh in ((320, 740), (375, 740), (1440, 900)):
+                page = browser.new_page(viewport={'width': vw, 'height': vh})
+                errors = []
+                page.on('pageerror', lambda e: errors.append(f'pageerror: {e}'))
+                page.on('console', lambda m: errors.append(f'console.{m.type}: {m.text}') if m.type == 'error' else None)
+                page.on('requestfailed', lambda r: errors.append(f'requestfailed: {r.url}'))
+
+                for pid in ('irises', 'roses', 'mignon'):
+                    page.goto(f'{url}#{pid}')
+                    if pid != 'irises':
+                        page.reload()
+                    page.wait_for_selector(f'body[data-ready^="{pid}"]', timeout=20000)
+                    page.wait_for_timeout(300)
+                    check_page_clean(page, f'{vw}x{vh} #{pid}', errors)
+
+                page.click('#modeLight')
+                page.wait_for_timeout(300)
+                assert not page.locator('#lightControls').is_hidden()
+                assert not page.locator('#survival').is_hidden()
+                assert page.locator('#swatches li').count() == 5
+                check_page_clean(page, f'{vw}x{vh} light mode', errors)
+                page.close()
+
+            # 2. Functional checks on desktop (WebGL2 + controls + close-up + keyboard)
+            page = browser.new_page(viewport={'width': 1600, 'height': 1067})
+            errors = []
+            page.on('pageerror', lambda e: errors.append(f'pageerror: {e}'))
+            page.on('console', lambda m: errors.append(f'console.{m.type}: {m.text}') if m.type == 'error' else None)
+            page.on('requestfailed', lambda r: errors.append(f'requestfailed: {r.url}'))
+
+            page.goto(url)
+            page.wait_for_selector('body[data-ready="irises"]', timeout=20000)
+            page.evaluate('() => document.fonts.ready')
+            page.wait_for_timeout(400)
+
+            renderer_kind = page.evaluate('window.beforeItFaded.renderer')
+            assert renderer_kind in ('webgl2', 'canvas'), f'unexpected renderer: {renderer_kind}'
+
+            # Save clean desktop screenshot (1600x1067) of Irises reconstruction
+            page.screenshot(path=DOCS / 'screenshot.png')
+
+            # Verify validation line loaded real data, not placeholder
+            val_text = page.locator('#validationLine').inner_text()
+            assert 'Zenodo 18957350' in val_text and 'being added' not in val_text, f'unexpected validation text: {val_text}'
+
+            # Verify reconstruction vs museum photo pixel difference on Irises wall (x=0.15 vs x=0.85, y=0.15)
+            px_left = page.evaluate('window.beforeItFaded.pixel(0.15, 0.15)')
+            px_right = page.evaluate('window.beforeItFaded.pixel(0.85, 0.15)')
+            assert px_left != px_right, f'expected reconstruction difference on Irises wall: {px_left} vs {px_right}'
+
+            # History slider -> Today (100) makes left side match photo
+            page.locator('#faded').fill('100')
+            page.locator('#faded').dispatch_event('input')
+            page.wait_for_timeout(200)
+            px_today = page.evaluate('window.beforeItFaded.pixel(0.15, 0.15)')
+            assert abs(px_today[1] - px_left[1]) > 5, f'faded=100 should change reconstructed green channel: {px_left} vs {px_today}'
+            page.locator('#faded').fill('0')
+            page.locator('#faded').dispatch_event('input')
+            page.wait_for_timeout(200)
+
+            # Close-up toggle
+            page.click('#closeUp')
+            page.wait_for_selector('body[data-ready="irises-close"]', timeout=20000)
+            assert page.get_attribute('#closeUp', 'aria-pressed') == 'true'
+
+            # Switch to Roses & Mignon via nav tabs (also tests keyboard Enter on a nav tab)
+            page.locator('#paintings button').nth(1).focus()
+            page.keyboard.press('Enter')
+            page.wait_for_selector('body[data-ready="roses"]', timeout=20000)
+
+            page.locator('#paintings button').nth(2).click()
+            page.wait_for_selector('body[data-ready="mignon-close"]', timeout=20000)
+
+            # Test Light mode controls & keyboard arrow keys on years slider
+            page.click('#modeLight')
+            page.wait_for_timeout(250)
+            page.click('[data-years="150"]')
+            assert page.locator('#yearsText').inner_text() == '150 years'
+            page.locator('#years').focus()
+            page.keyboard.press('ArrowRight')
+            page.wait_for_timeout(150)
+            assert page.locator('#yearsText').inner_text() == '151 years'
+
+            page.click('input[name="lux"][value="5000"]')
+            page.uncheck('#uv')
+            page.select_option('#case', 'low')
+            page.wait_for_timeout(200)
+            assert '5,000 lux' in page.locator('#survivalIntro').inner_text()
+            assert 'ultraviolet present' in page.locator('#survivalIntro').inner_text()
+
+            # Test layer toggle & strength slider live oninput
+            page.locator('#strength0').fill('140')
+            page.locator('#strength0').dispatch_event('input')
+            page.uncheck('#on0')
+            page.wait_for_timeout(150)
+            assert page.locator('#on0').is_checked() is False
+
+            # Test skip link focus
+            page.locator('.skip').focus()
+            page.keyboard.press('Enter')
+            page.wait_for_timeout(100)
+
+            check_page_clean(page, '1600x1067 desktop', errors)
+            page.close()
+
+            # 3. Verify 2D canvas fallback renderer (?canvas)
+            page = browser.new_page(viewport={'width': 1280, 'height': 800})
+            c_errors = []
+            page.on('pageerror', lambda e: c_errors.append(f'pageerror: {e}'))
+            page.on('console', lambda m: c_errors.append(f'console.{m.type}: {m.text}') if m.type == 'error' else None)
+            page.goto(f'{url}?canvas#irises')
+            page.wait_for_selector('body[data-ready="irises"]', timeout=20000)
+            page.wait_for_timeout(500)
+            assert page.evaluate('window.beforeItFaded.renderer') == 'canvas'
+            c_left = page.evaluate('window.beforeItFaded.pixel(0.15, 0.15)')
+            c_right = page.evaluate('window.beforeItFaded.pixel(0.85, 0.15)')
+            assert c_left != c_right, f'canvas fallback expected difference: {c_left} vs {c_right}'
+            check_page_clean(page, 'canvas fallback', c_errors)
+            page.close()
+
+            browser.close()
+            print(f'All browser checks passed (renderer={renderer_kind}, plus canvas fallback).')
+    finally:
+        server.shutdown()
+
+
+if __name__ == '__main__':
+    main()

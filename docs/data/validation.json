@@ -1,0 +1,968 @@
+{
+  "dataset": {
+    "record": "10.5281/zenodo.18957350",
+    "title": "Fading of Madder Lake Pigment",
+    "swatches": 11,
+    "readingsPerCondition": 5,
+    "dataAnomaly": "In Colorimetry madder lake CIElab76.csv, Covered a* and b* columns are overwritten with Covered L*, and E-value columns are permuted across samples. Covered a* and b* were algebraically recovered from Covered L*, DeltaE(C,U), DeltaE(C,T), and permutation-aligned E_C; TruVue vs Uncovered uses raw CSV readings directly.",
+    "permutationBijectionMaxErr": 0.0088,
+    "coveredRecoveryMaxResiduals": {
+      "deltaECoveredUncovered": 0.417,
+      "deltaECoveredTruVue": 0.07,
+      "eValueCovered": 0.421
+    }
+  },
+  "directTruVueVsUncovered": {
+    "n": 11,
+    "summary": {
+      "noChange": {
+        "mean": 2.53,
+        "median": 2.34,
+        "max": 4.64
+      },
+      "rgbFade": {
+        "mean": 1.71,
+        "median": 1.38,
+        "max": 3.47
+      },
+      "test1Fade": {
+        "mean": 2.39,
+        "median": 2.27,
+        "max": 4.61
+      },
+      "test1MadderRemove": {
+        "mean": 2.52,
+        "median": 2.34,
+        "max": 4.64
+      },
+      "test2Restore": {
+        "mean": 2.52,
+        "median": 2.34,
+        "max": 4.64
+      },
+      "rgbRestore": {
+        "mean": 1.73,
+        "median": 1.38,
+        "max": 3.55
+      }
+    },
+    "swatches": [
+      {
+        "swatch": 1,
+        "mixture": "A",
+        "startLab": [
+          38.54,
+          49.46,
+          27.82
+        ],
+        "targetLab": [
+          37.61,
+          48.67,
+          27.07
+        ],
+        "noChange": 1.43,
+        "rgbFade": 1.38,
+        "rgbFadeFrac": 0.004,
+        "test1Fade": 1.43,
+        "test1LeftFrac": 1,
+        "test1MadderRemove": 1.43,
+        "test1MadderAmt": 0,
+        "test2Restore": 1.43,
+        "test2Amt": 0,
+        "rgbRestore": 1.38,
+        "rgbRestoreFrac": 0.004
+      },
+      {
+        "swatch": 2,
+        "mixture": "A",
+        "startLab": [
+          37.25,
+          46.68,
+          25.39
+        ],
+        "targetLab": [
+          36.3,
+          44.61,
+          22.81
+        ],
+        "noChange": 3.44,
+        "rgbFade": 2.72,
+        "rgbFadeFrac": 0.024,
+        "test1Fade": 3.44,
+        "test1LeftFrac": 1,
+        "test1MadderRemove": 3.44,
+        "test1MadderAmt": 0,
+        "test2Restore": 3.44,
+        "test2Amt": 0,
+        "rgbRestore": 2.78,
+        "rgbRestoreFrac": 0.023
+      },
+      {
+        "swatch": 3,
+        "mixture": "A",
+        "startLab": [
+          38.95,
+          50.1,
+          26.89
+        ],
+        "targetLab": [
+          37.32,
+          47.23,
+          24.56
+        ],
+        "noChange": 4.04,
+        "rgbFade": 3.47,
+        "rgbFadeFrac": 0.023,
+        "test1Fade": 4.04,
+        "test1LeftFrac": 1,
+        "test1MadderRemove": 4.04,
+        "test1MadderAmt": 0,
+        "test2Restore": 4.04,
+        "test2Amt": 0,
+        "rgbRestore": 3.55,
+        "rgbRestoreFrac": 0.022
+      },
+      {
+        "swatch": 4,
+        "mixture": "A",
+        "startLab": [
+          39.05,
+          47.52,
+          29.74
+        ],
+        "targetLab": [
+          40,
+          48.23,
+          28.58
+        ],
+        "noChange": 1.67,
+        "rgbFade": 1.35,
+        "rgbFadeFrac": 0.011,
+        "test1Fade": 1.29,
+        "test1LeftFrac": 0.912,
+        "test1MadderRemove": 1.67,
+        "test1MadderAmt": 0,
+        "test2Restore": 1.67,
+        "test2Amt": 0,
+        "rgbRestore": 1.34,
+        "rgbRestoreFrac": 0.011
+      },
+      {
+        "swatch": 5,
+        "mixture": "A",
+        "startLab": [
+          34.98,
+          46.56,
+          26.64
+        ],
+        "targetLab": [
+          35.38,
+          44.63,
+          24.32
+        ],
+        "noChange": 3.05,
+        "rgbFade": 1.49,
+        "rgbFadeFrac": 0.029,
+        "test1Fade": 3.05,
+        "test1LeftFrac": 1,
+        "test1MadderRemove": 3.05,
+        "test1MadderAmt": 0,
+        "test2Restore": 3.05,
+        "test2Amt": 0,
+        "rgbRestore": 1.53,
+        "rgbRestoreFrac": 0.029
+      },
+      {
+        "swatch": 6,
+        "mixture": "A",
+        "startLab": [
+          36.06,
+          46.6,
+          26.92
+        ],
+        "targetLab": [
+          35.66,
+          46.45,
+          26.54
+        ],
+        "noChange": 0.57,
+        "rgbFade": 0.56,
+        "rgbFadeFrac": 0.001,
+        "test1Fade": 0.57,
+        "test1LeftFrac": 1,
+        "test1MadderRemove": 0.57,
+        "test1MadderAmt": 0,
+        "test2Restore": 0.57,
+        "test2Amt": 0,
+        "rgbRestore": 0.56,
+        "rgbRestoreFrac": 0.001
+      },
+      {
+        "swatch": 7,
+        "mixture": "A",
+        "startLab": [
+          37.4,
+          47.36,
+          27.38
+        ],
+        "targetLab": [
+          37.95,
+          46.6,
+          25.24
+        ],
+        "noChange": 2.34,
+        "rgbFade": 0.99,
+        "rgbFadeFrac": 0.023,
+        "test1Fade": 2.27,
+        "test1LeftFrac": 0.948,
+        "test1MadderRemove": 2.34,
+        "test1MadderAmt": 0,
+        "test2Restore": 2.34,
+        "test2Amt": 0,
+        "rgbRestore": 0.97,
+        "rgbRestoreFrac": 0.024
+      },
+      {
+        "swatch": 8,
+        "mixture": "A",
+        "startLab": [
+          39.38,
+          48.79,
+          28.76
+        ],
+        "targetLab": [
+          38.86,
+          47.7,
+          25.43
+        ],
+        "noChange": 3.55,
+        "rgbFade": 2.5,
+        "rgbFadeFrac": 0.027,
+        "test1Fade": 3.55,
+        "test1LeftFrac": 1,
+        "test1MadderRemove": 3.55,
+        "test1MadderAmt": 0,
+        "test2Restore": 3.55,
+        "test2Amt": 0,
+        "rgbRestore": 2.5,
+        "rgbRestoreFrac": 0.029
+      },
+      {
+        "swatch": 9,
+        "mixture": "B",
+        "startLab": [
+          33.16,
+          37.82,
+          22.25
+        ],
+        "targetLab": [
+          34.76,
+          35.01,
+          18.93
+        ],
+        "noChange": 4.64,
+        "rgbFade": 1.91,
+        "rgbFadeFrac": 0.047,
+        "test1Fade": 4.61,
+        "test1LeftFrac": 0.959,
+        "test1MadderRemove": 4.64,
+        "test1MadderAmt": 0,
+        "test2Restore": 4.64,
+        "test2Amt": 0,
+        "rgbRestore": 2.01,
+        "rgbRestoreFrac": 0.047
+      },
+      {
+        "swatch": 10,
+        "mixture": "A",
+        "startLab": [
+          32.03,
+          45.01,
+          24.19
+        ],
+        "targetLab": [
+          33.31,
+          45.45,
+          23.88
+        ],
+        "noChange": 1.39,
+        "rgbFade": 1.12,
+        "rgbFadeFrac": 0.009,
+        "test1Fade": 0.36,
+        "test1LeftFrac": 0.892,
+        "test1MadderRemove": 1.33,
+        "test1MadderAmt": 0.51,
+        "test2Restore": 1.33,
+        "test2Amt": 0.46,
+        "rgbRestore": 1.13,
+        "rgbRestoreFrac": 0.009
+      },
+      {
+        "swatch": 11,
+        "mixture": "A",
+        "startLab": [
+          38.3,
+          47.73,
+          26.29
+        ],
+        "targetLab": [
+          37.87,
+          47.07,
+          24.83
+        ],
+        "noChange": 1.66,
+        "rgbFade": 1.29,
+        "rgbFadeFrac": 0.012,
+        "test1Fade": 1.66,
+        "test1LeftFrac": 1,
+        "test1MadderRemove": 1.66,
+        "test1MadderAmt": 0,
+        "test2Restore": 1.66,
+        "test2Amt": 0,
+        "rgbRestore": 1.29,
+        "rgbRestoreFrac": 0.012
+      }
+    ]
+  },
+  "recoveredCoveredVsTruVue": {
+    "n": 11,
+    "summary": {
+      "noChange": {
+        "mean": 2.92,
+        "median": 2.69,
+        "max": 5.94
+      },
+      "rgbFade": {
+        "mean": 2.52,
+        "median": 2.64,
+        "max": 5.3
+      },
+      "test1Fade": {
+        "mean": 2.92,
+        "median": 2.69,
+        "max": 5.94
+      },
+      "test1MadderRemove": {
+        "mean": 2.92,
+        "median": 2.69,
+        "max": 5.94
+      },
+      "test2Restore": {
+        "mean": 2.92,
+        "median": 2.69,
+        "max": 5.94
+      },
+      "rgbRestore": {
+        "mean": 2.56,
+        "median": 2.66,
+        "max": 5.45
+      }
+    },
+    "swatches": [
+      {
+        "swatch": 1,
+        "mixture": "A",
+        "startLab": [
+          38.78,
+          49.47,
+          28.25
+        ],
+        "targetLab": [
+          38.54,
+          49.46,
+          27.82
+        ],
+        "noChange": 0.5,
+        "rgbFade": 0.47,
+        "rgbFadeFrac": 0.002,
+        "test1Fade": 0.5,
+        "test1LeftFrac": 1,
+        "test1MadderRemove": 0.5,
+        "test1MadderAmt": 0,
+        "test2Restore": 0.5,
+        "test2Amt": 0,
+        "rgbRestore": 0.46,
+        "rgbRestoreFrac": 0.002
+      },
+      {
+        "swatch": 2,
+        "mixture": "A",
+        "startLab": [
+          38.06,
+          49.16,
+          27.95
+        ],
+        "targetLab": [
+          37.25,
+          46.68,
+          25.39
+        ],
+        "noChange": 3.65,
+        "rgbFade": 2.69,
+        "rgbFadeFrac": 0.027,
+        "test1Fade": 3.65,
+        "test1LeftFrac": 1,
+        "test1MadderRemove": 3.65,
+        "test1MadderAmt": 0,
+        "test2Restore": 3.65,
+        "test2Amt": 0,
+        "rgbRestore": 2.76,
+        "rgbRestoreFrac": 0.027
+      },
+      {
+        "swatch": 3,
+        "mixture": "A",
+        "startLab": [
+          39.74,
+          51.42,
+          27.28
+        ],
+        "targetLab": [
+          38.95,
+          50.1,
+          26.89
+        ],
+        "noChange": 1.59,
+        "rgbFade": 1.52,
+        "rgbFadeFrac": 0.005,
+        "test1Fade": 1.59,
+        "test1LeftFrac": 1,
+        "test1MadderRemove": 1.59,
+        "test1MadderAmt": 0,
+        "test2Restore": 1.59,
+        "test2Amt": 0,
+        "rgbRestore": 1.53,
+        "rgbRestoreFrac": 0.005
+      },
+      {
+        "swatch": 4,
+        "mixture": "A",
+        "startLab": [
+          40.72,
+          49.54,
+          30.77
+        ],
+        "targetLab": [
+          39.05,
+          47.52,
+          29.74
+        ],
+        "noChange": 2.82,
+        "rgbFade": 2.69,
+        "rgbFadeFrac": 0.009,
+        "test1Fade": 2.82,
+        "test1LeftFrac": 1,
+        "test1MadderRemove": 2.82,
+        "test1MadderAmt": 0,
+        "test2Restore": 2.82,
+        "test2Amt": 0,
+        "rgbRestore": 2.72,
+        "rgbRestoreFrac": 0.008
+      },
+      {
+        "swatch": 5,
+        "mixture": "A",
+        "startLab": [
+          36.64,
+          48.49,
+          27.52
+        ],
+        "targetLab": [
+          34.98,
+          46.56,
+          26.64
+        ],
+        "noChange": 2.69,
+        "rgbFade": 2.64,
+        "rgbFadeFrac": 0.006,
+        "test1Fade": 2.69,
+        "test1LeftFrac": 1,
+        "test1MadderRemove": 2.69,
+        "test1MadderAmt": 0,
+        "test2Restore": 2.69,
+        "test2Amt": 0,
+        "rgbRestore": 2.66,
+        "rgbRestoreFrac": 0.005
+      },
+      {
+        "swatch": 6,
+        "mixture": "A",
+        "startLab": [
+          36.73,
+          49.91,
+          29.32
+        ],
+        "targetLab": [
+          36.06,
+          46.6,
+          26.92
+        ],
+        "noChange": 4.14,
+        "rgbFade": 3.06,
+        "rgbFadeFrac": 0.031,
+        "test1Fade": 4.14,
+        "test1LeftFrac": 1,
+        "test1MadderRemove": 4.14,
+        "test1MadderAmt": 0,
+        "test2Restore": 4.14,
+        "test2Amt": 0,
+        "rgbRestore": 3.15,
+        "rgbRestoreFrac": 0.029
+      },
+      {
+        "swatch": 7,
+        "mixture": "A",
+        "startLab": [
+          36.78,
+          49.66,
+          28.05
+        ],
+        "targetLab": [
+          37.4,
+          47.36,
+          27.38
+        ],
+        "noChange": 2.47,
+        "rgbFade": 1.71,
+        "rgbFadeFrac": 0.02,
+        "test1Fade": 2.45,
+        "test1LeftFrac": 0.972,
+        "test1MadderRemove": 2.47,
+        "test1MadderAmt": 0,
+        "test2Restore": 2.47,
+        "test2Amt": 0.048,
+        "rgbRestore": 1.69,
+        "rgbRestoreFrac": 0.019
+      },
+      {
+        "swatch": 8,
+        "mixture": "A",
+        "startLab": [
+          40.18,
+          50.58,
+          29.83
+        ],
+        "targetLab": [
+          39.38,
+          48.79,
+          28.76
+        ],
+        "noChange": 2.22,
+        "rgbFade": 1.88,
+        "rgbFadeFrac": 0.013,
+        "test1Fade": 2.22,
+        "test1LeftFrac": 1,
+        "test1MadderRemove": 2.22,
+        "test1MadderAmt": 0,
+        "test2Restore": 2.22,
+        "test2Amt": 0,
+        "rgbRestore": 1.91,
+        "rgbRestoreFrac": 0.013
+      },
+      {
+        "swatch": 9,
+        "mixture": "B",
+        "startLab": [
+          33.96,
+          39.59,
+          23.73
+        ],
+        "targetLab": [
+          33.16,
+          37.82,
+          22.25
+        ],
+        "noChange": 2.44,
+        "rgbFade": 2.14,
+        "rgbFadeFrac": 0.013,
+        "test1Fade": 2.44,
+        "test1LeftFrac": 1,
+        "test1MadderRemove": 2.44,
+        "test1MadderAmt": 0,
+        "test2Restore": 2.44,
+        "test2Amt": 0,
+        "rgbRestore": 2.17,
+        "rgbRestoreFrac": 0.012
+      },
+      {
+        "swatch": 10,
+        "mixture": "A",
+        "startLab": [
+          34.73,
+          46.68,
+          26
+        ],
+        "targetLab": [
+          32.03,
+          45.01,
+          24.19
+        ],
+        "noChange": 3.66,
+        "rgbFade": 3.64,
+        "rgbFadeFrac": 0.004,
+        "test1Fade": 3.66,
+        "test1LeftFrac": 1,
+        "test1MadderRemove": 3.66,
+        "test1MadderAmt": 0,
+        "test2Restore": 3.66,
+        "test2Amt": 0,
+        "rgbRestore": 3.65,
+        "rgbRestoreFrac": 0.003
+      },
+      {
+        "swatch": 11,
+        "mixture": "A",
+        "startLab": [
+          41.24,
+          51.87,
+          29.38
+        ],
+        "targetLab": [
+          38.3,
+          47.73,
+          26.29
+        ],
+        "noChange": 5.94,
+        "rgbFade": 5.3,
+        "rgbFadeFrac": 0.03,
+        "test1Fade": 5.94,
+        "test1LeftFrac": 1,
+        "test1MadderRemove": 5.94,
+        "test1MadderAmt": 0,
+        "test2Restore": 5.94,
+        "test2Amt": 0,
+        "rgbRestore": 5.45,
+        "rgbRestoreFrac": 0.026
+      }
+    ]
+  },
+  "recoveredCoveredVsUncovered": {
+    "n": 11,
+    "summary": {
+      "noChange": {
+        "mean": 4.87,
+        "median": 5.17,
+        "max": 7.42
+      },
+      "rgbFade": {
+        "mean": 3.63,
+        "median": 3.91,
+        "max": 6.37
+      },
+      "test1Fade": {
+        "mean": 4.86,
+        "median": 5.17,
+        "max": 7.42
+      },
+      "test1MadderRemove": {
+        "mean": 4.87,
+        "median": 5.17,
+        "max": 7.42
+      },
+      "test2Restore": {
+        "mean": 4.87,
+        "median": 5.17,
+        "max": 7.42
+      },
+      "rgbRestore": {
+        "mean": 3.76,
+        "median": 4.02,
+        "max": 6.62
+      }
+    },
+    "swatches": [
+      {
+        "swatch": 1,
+        "mixture": "A",
+        "startLab": [
+          38.78,
+          49.47,
+          28.25
+        ],
+        "targetLab": [
+          37.61,
+          48.67,
+          27.07
+        ],
+        "noChange": 1.85,
+        "rgbFade": 1.76,
+        "rgbFadeFrac": 0.006,
+        "test1Fade": 1.85,
+        "test1LeftFrac": 1,
+        "test1MadderRemove": 1.85,
+        "test1MadderAmt": 0,
+        "test2Restore": 1.85,
+        "test2Amt": 0,
+        "rgbRestore": 1.76,
+        "rgbRestoreFrac": 0.006
+      },
+      {
+        "swatch": 2,
+        "mixture": "A",
+        "startLab": [
+          38.06,
+          49.16,
+          27.95
+        ],
+        "targetLab": [
+          36.3,
+          44.61,
+          22.81
+        ],
+        "noChange": 7.09,
+        "rgbFade": 5.33,
+        "rgbFadeFrac": 0.051,
+        "test1Fade": 7.09,
+        "test1LeftFrac": 1,
+        "test1MadderRemove": 7.09,
+        "test1MadderAmt": 0,
+        "test2Restore": 7.09,
+        "test2Amt": 0,
+        "rgbRestore": 5.59,
+        "rgbRestoreFrac": 0.049
+      },
+      {
+        "swatch": 3,
+        "mixture": "A",
+        "startLab": [
+          39.74,
+          51.42,
+          27.28
+        ],
+        "targetLab": [
+          37.32,
+          47.23,
+          24.56
+        ],
+        "noChange": 5.55,
+        "rgbFade": 4.91,
+        "rgbFadeFrac": 0.029,
+        "test1Fade": 5.55,
+        "test1LeftFrac": 1,
+        "test1MadderRemove": 5.55,
+        "test1MadderAmt": 0,
+        "test2Restore": 5.55,
+        "test2Amt": 0,
+        "rgbRestore": 5.05,
+        "rgbRestoreFrac": 0.026
+      },
+      {
+        "swatch": 4,
+        "mixture": "A",
+        "startLab": [
+          40.72,
+          49.54,
+          30.77
+        ],
+        "targetLab": [
+          40,
+          48.23,
+          28.58
+        ],
+        "noChange": 2.66,
+        "rgbFade": 1.96,
+        "rgbFadeFrac": 0.02,
+        "test1Fade": 2.66,
+        "test1LeftFrac": 1,
+        "test1MadderRemove": 2.66,
+        "test1MadderAmt": 0,
+        "test2Restore": 2.66,
+        "test2Amt": 0,
+        "rgbRestore": 1.98,
+        "rgbRestoreFrac": 0.02
+      },
+      {
+        "swatch": 5,
+        "mixture": "A",
+        "startLab": [
+          36.64,
+          48.49,
+          27.52
+        ],
+        "targetLab": [
+          35.38,
+          44.63,
+          24.32
+        ],
+        "noChange": 5.17,
+        "rgbFade": 4.04,
+        "rgbFadeFrac": 0.036,
+        "test1Fade": 5.17,
+        "test1LeftFrac": 1,
+        "test1MadderRemove": 5.17,
+        "test1MadderAmt": 0,
+        "test2Restore": 5.17,
+        "test2Amt": 0,
+        "rgbRestore": 4.18,
+        "rgbRestoreFrac": 0.033
+      },
+      {
+        "swatch": 6,
+        "mixture": "A",
+        "startLab": [
+          36.73,
+          49.91,
+          29.32
+        ],
+        "targetLab": [
+          35.66,
+          46.45,
+          26.54
+        ],
+        "noChange": 4.56,
+        "rgbFade": 3.51,
+        "rgbFadeFrac": 0.032,
+        "test1Fade": 4.56,
+        "test1LeftFrac": 1,
+        "test1MadderRemove": 4.56,
+        "test1MadderAmt": 0,
+        "test2Restore": 4.56,
+        "test2Amt": 0,
+        "rgbRestore": 3.62,
+        "rgbRestoreFrac": 0.03
+      },
+      {
+        "swatch": 7,
+        "mixture": "A",
+        "startLab": [
+          36.78,
+          49.66,
+          28.05
+        ],
+        "targetLab": [
+          37.95,
+          46.6,
+          25.24
+        ],
+        "noChange": 4.32,
+        "rgbFade": 1.67,
+        "rgbFadeFrac": 0.044,
+        "test1Fade": 4.21,
+        "test1LeftFrac": 0.905,
+        "test1MadderRemove": 4.32,
+        "test1MadderAmt": 0,
+        "test2Restore": 4.32,
+        "test2Amt": 0,
+        "rgbRestore": 1.73,
+        "rgbRestoreFrac": 0.043
+      },
+      {
+        "swatch": 8,
+        "mixture": "A",
+        "startLab": [
+          40.18,
+          50.58,
+          29.83
+        ],
+        "targetLab": [
+          38.86,
+          47.7,
+          25.43
+        ],
+        "noChange": 5.42,
+        "rgbFade": 3.91,
+        "rgbFadeFrac": 0.041,
+        "test1Fade": 5.42,
+        "test1LeftFrac": 1,
+        "test1MadderRemove": 5.42,
+        "test1MadderAmt": 0,
+        "test2Restore": 5.42,
+        "test2Amt": 0,
+        "rgbRestore": 4.02,
+        "rgbRestoreFrac": 0.041
+      },
+      {
+        "swatch": 9,
+        "mixture": "B",
+        "startLab": [
+          33.96,
+          39.59,
+          23.73
+        ],
+        "targetLab": [
+          34.76,
+          35.01,
+          18.93
+        ],
+        "noChange": 6.68,
+        "rgbFade": 3.92,
+        "rgbFadeFrac": 0.059,
+        "test1Fade": 6.68,
+        "test1LeftFrac": 1,
+        "test1MadderRemove": 6.68,
+        "test1MadderAmt": 0,
+        "test2Restore": 6.68,
+        "test2Amt": 0,
+        "rgbRestore": 4.18,
+        "rgbRestoreFrac": 0.058
+      },
+      {
+        "swatch": 10,
+        "mixture": "A",
+        "startLab": [
+          34.73,
+          46.68,
+          26
+        ],
+        "targetLab": [
+          33.31,
+          45.45,
+          23.88
+        ],
+        "noChange": 2.83,
+        "rgbFade": 2.59,
+        "rgbFadeFrac": 0.013,
+        "test1Fade": 2.83,
+        "test1LeftFrac": 1,
+        "test1MadderRemove": 2.83,
+        "test1MadderAmt": 0,
+        "test2Restore": 2.83,
+        "test2Amt": 0,
+        "rgbRestore": 2.61,
+        "rgbRestoreFrac": 0.013
+      },
+      {
+        "swatch": 11,
+        "mixture": "A",
+        "startLab": [
+          41.24,
+          51.87,
+          29.38
+        ],
+        "targetLab": [
+          37.87,
+          47.07,
+          24.83
+        ],
+        "noChange": 7.42,
+        "rgbFade": 6.37,
+        "rgbFadeFrac": 0.042,
+        "test1Fade": 7.42,
+        "test1LeftFrac": 1,
+        "test1MadderRemove": 7.42,
+        "test1MadderAmt": 0,
+        "test2Restore": 7.42,
+        "test2Amt": 0,
+        "rgbRestore": 6.62,
+        "rgbRestoreFrac": 0.037
+      }
+    ]
+  },
+  "irisesDirectionalCheck": {
+    "petals": {
+      "pixels": 5829,
+      "fractionInExpectedDirection": 1,
+      "meanDeltaA": 7.82,
+      "meanDeltaB": -1.91,
+      "meanDeltaE": 8.4
+    },
+    "wall": {
+      "pixels": 39485,
+      "fractionInExpectedDirection": 1,
+      "meanDeltaA": 5.77,
+      "meanDeltaB": -1.7,
+      "meanDeltaE": 6.25
+    }
+  },
+  "summary": "In a comparison of 11 acrylic swatches (Zenodo 18957350), a simple RGB blend fit the data better. Mean colour error was 1.71 for the blend, 2.39 for the pigment fade and 2.53 for no change. Lower is closer. Each fit used the target colour. This test cannot verify the original colours of these paintings."
+}

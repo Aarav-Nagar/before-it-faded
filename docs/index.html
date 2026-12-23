@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Before It Faded: how some paintings have changed colour</title>
+<meta name="description" content="Three famous flower paintings have lost colour. See a reconstruction from published conservation research, and how sure we are.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#report">Skip to the report about this painting</a>
+<header>
+  <h1>Before It Faded</h1>
+  <nav aria-label="Paintings"><ul id="paintings"></ul></nav>
+  <a class="more" href="#method">Method and sources</a>
+</header>
+
+<main>
+  <section class="bench" aria-label="Painting">
+    <figure>
+      <div class="wall">
+        <div class="frame" id="frame">
+          <canvas id="canvas" role="img"></canvas>
+          <div class="divider" id="divider" aria-hidden="true"><span></span></div>
+          <p class="side left" id="leftTag">Reconstruction</p>
+          <p class="side right" id="rightTag">Museum photo, today</p>
+        </div>
+        <p class="loading" id="loading">Loading the painting…</p>
+      </div>
+      <figcaption>
+        <span id="caption"></span>
+        <strong>One possible reconstruction based on conservation research.</strong>
+      </figcaption>
+    </figure>
+
+    <div class="controls">
+      <div class="tabs" role="group" aria-label="What to show">
+        <button id="modeHistory" aria-pressed="true">What happened</button>
+        <button id="modeLight" aria-pressed="false">Try your own light</button>
+      </div>
+
+      <div id="historyControls">
+        <label class="slider" for="faded">
+          <span class="ends"><span>Estimate</span><output id="fadedText" for="faded"></output><span>Today</span></span>
+          <input id="faded" type="range" min="0" max="100" value="0">
+        </label>
+        <p class="hint">The slider has no dates because the painting’s past light exposure is unknown.</p>
+      </div>
+
+      <div id="lightControls" hidden>
+        <fieldset>
+          <legend>Light on the painting, 3,000 hours a year</legend>
+          <div class="choices" id="lights"></div>
+          <label class="check"><input type="checkbox" id="uv"> Ultraviolet filtered out</label>
+        </fieldset>
+        <label class="slider" for="years">
+          <span class="ends"><span>Start</span><output id="yearsText" for="years"></output><span>200 years</span></span>
+          <input id="years" type="range" min="0" max="200" value="50">
+        </label>
+        <div class="row">
+          <button data-years="50">50 years</button>
+          <button data-years="150">150 years</button>
+          <label>Show the <select id="case">
+            <option value="low">worst case</option>
+            <option value="mid" selected>middle case</option>
+            <option value="high">best case</option>
+          </select></label>
+        </div>
+      </div>
+
+      <div class="row view">
+        <label>Compare line <input id="split" type="range" min="0" max="100" value="50"></label>
+        <button id="closeUp" aria-pressed="false">Close-up</button>
+      </div>
+    </div>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+  </section>
+
+  <article class="report" id="report" tabindex="-1">
+    <div id="label"></div>
+    <div id="layers"></div>
+    <section id="survival" hidden aria-labelledby="survivalTitle">
+      <h2 id="survivalTitle">What survives under your light</h2>
+      <p id="survivalIntro"></p>
+      <ul id="swatches"></ul>
+    </section>
+  </article>
+</main>
+
+<section class="method" id="method">
+  <h2>Method and sources</h2>
+  <div class="columns">
+    <div>
+      <h3>Words used here</h3>
+      <dl>
+        <dt>Lake</dt><dd>A paint made by fixing a dye onto a white powder. Many lakes fade in light.</dd>
+        <dt>Glaze</dt><dd>A thin, see-through layer of paint.</dd>
+        <dt>Lux</dt><dd>How bright the light falling on a surface is.</dd>
+        <dt>Reflectance</dt><dd>How much of each colour of light a surface sends back.</dd>
+        <dt>Blue Wool</dt><dd>Eight standard dyed cloths used to rank how fast colours fade. Number 1 fades fastest.</dd>
+      </dl>
+    </div>
+    <div>
+      <h3>How the picture is made</h3>
+      <ol>
+        <li>Each pixel is assigned one possible reflectance curve. Many different curves can look the same on a screen.</li>
+        <li>The model adds an estimated amount of colour using Kubelka-Munk theory, which describes how paint absorbs and scatters light.</li>
+        <li>Published maps of chemical elements help locate the affected areas. The report identifies regions selected by hand.</li>
+        <li>For your own light, doses come from the Canadian Conservation Institute. We assume colorant is lost exponentially.</li>
+      </ol>
+    </div>
+    <div>
+      <h3>What it cannot do</h3>
+      <ul>
+        <li>It cannot see under the surface. Layers, varnish, dirt and yellowed oil are not separated.</li>
+        <li>The strength of each lost colorant is our estimate.</li>
+        <li>Only one change per area is modelled. Other parts of these paintings may have changed too.</li>
+        <li><span id="validationLine"></span> (<a href="https://github.com/Aarav-Nagar/before-it-faded/blob/main/VALIDATION.md">full validation report</a>)</li>
+      </ul>
+    </div>
+  </div>
+  <h3>Sources</h3>
+  <ul id="sources"></ul>
+  <p class="credits">Fonts: IBM Plex (SIL Open Font Licence). Code: MIT licence; museum photos are CC0 or Public Domain (see each painting's record above). At Aarav Nagar’s request, Claude Code, Gemini in Antigravity and OpenAI Codex helped develop the software, tests, analysis, text and demo. The demo uses synthetic narration.
+    <a href="https://github.com/Aarav-Nagar/before-it-faded">Code and full method on GitHub</a></p>
+</section>
+
+<noscript><p>This page needs JavaScript to draw the paintings.</p></noscript>
+</body>
+</html>
