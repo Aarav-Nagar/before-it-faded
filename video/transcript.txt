@@ -10,13 +10,13 @@ Here is the assumption you can challenge. Change the strength and watch the peta
 
 The pink wall has a different kind of evidence. A sample identifies the dye. The area is an estimate.
 
+Now hang the new painting in two rooms. On the left, a dim gallery. On the right, a bright window.
+
+Move the years. By ten years, the model leaves most of the red in the gallery, and almost none by the window.
+
+Take away the ultraviolet filter, or paint the wall with a steadier red. Now the pink survives by the window.
+
 In Roses, try removing just the red from the flowers. The pink on the table stays.
-
-What if we were choosing a room for the picture? Start with fifty years in a dim gallery.
-
-Now put it by a bright window. The model estimates how different light doses could affect the paint.
-
-Switch the pigment, or the ultraviolet filter. These are hypothetical choices, with a range of outcomes.
 
 In this old Dutch still life, chemical changes hid highlights in a yellow rose.
 

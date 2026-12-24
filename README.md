@@ -10,7 +10,7 @@
 
 1. Drag the line on *Irises*. The left side adds back a red dye that conservators found in the paint.
 2. Open the close-up and move the strength slider. Nobody measured the original strength, so this is the assumption to challenge.
-3. Choose "Try your own light". Compare 50 years in a dim gallery with 50 years by a bright window, then change the paint or the ultraviolet filter.
+3. Choose "Try your own light" and press "10 years". The left side hung in a dim gallery, the right side by a bright window. Then change a room, the paint or the ultraviolet filter.
 4. Open the Mignon still life. Its yellow broke down through a chemical reaction, so the app gives it no light clock.
 
 ## How it works

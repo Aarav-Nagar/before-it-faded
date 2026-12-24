@@ -43,7 +43,7 @@
 
       <div id="historyControls">
         <label class="slider" for="faded">
-          <span class="ends"><span>Estimate</span><output id="fadedText" for="faded"></output><span>Today</span></span>
+          <span class="ends"><span>Before</span><output id="fadedText" for="faded"></output><span>Today</span></span>
           <input id="faded" type="range" min="0" max="100" value="0">
         </label>
         <p class="hint">The slider has no dates because the painting’s past light exposure is unknown.</p>
@@ -51,22 +51,27 @@
 
       <div id="lightControls" hidden>
         <fieldset>
-          <legend>Light on the painting, 3,000 hours a year</legend>
-          <div class="choices" id="lights"></div>
-          <label class="check"><input type="checkbox" id="uv"> Ultraviolet filtered out</label>
+          <legend>Hang the new painting in two rooms, lit 3,000 hours a year</legend>
+          <div class="rooms">
+            <label>Left of the line <select id="luxLeft"></select></label>
+            <label>Right of the line <select id="luxRight"></select></label>
+            <label class="check"><input type="checkbox" id="uv"> Ultraviolet filter</label>
+          </div>
         </fieldset>
         <label class="slider" for="years">
-          <span class="ends"><span>Start</span><output id="yearsText" for="years"></output><span>200 years</span></span>
-          <input id="years" type="range" min="0" max="200" value="50">
+          <span class="ends"><span>New</span><output id="yearsText" for="years"></output><span>200 years</span></span>
+          <input id="years" type="range" min="0" max="200" value="0">
         </label>
         <div class="row">
+          <button data-years="1">1 year</button>
+          <button data-years="10">10 years</button>
           <button data-years="50">50 years</button>
           <button data-years="150">150 years</button>
-          <label>Show the <select id="case">
-            <option value="low">worst case</option>
-            <option value="mid" selected>middle case</option>
-            <option value="high">best case</option>
-          </select></label>
+          <select id="case" aria-label="Which case to show">
+            <option value="low">Worst case</option>
+            <option value="mid" selected>Middle case</option>
+            <option value="high">Best case</option>
+          </select>
         </div>
       </div>
 

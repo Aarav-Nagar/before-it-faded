@@ -16,9 +16,10 @@ const state = {
   mode: 'history',
   faded: 0, // 0 = as painted, 1 = today
   split: 0.5,
-  lux: 200,
+  lux: 50, // left of the line
+  otherLux: 5000, // right of the line; 0 = the museum photo
   uv: true,
-  years: 50,
+  years: 0,
   case: 'mid',
   layers: {}, // per painting and layer: on, strength factor, pigment
 };
@@ -44,19 +45,21 @@ const colorantOf = (layer) => {
 };
 
 // Fraction of the original colorant in this layer that is present now.
-function fraction(layer, which = state.case, years = state.years) {
+function fraction(layer, which = state.case, lux = state.lux) {
   if (state.mode === 'history') return 1 - state.faded;
   if (layer.kind === 'paint') return 1; // no sourced light rate: held as painted
   const pigment = PIGMENTS[settings(layer).pigment];
-  const dose = core.doseMlxh(state.lux, years);
+  const dose = core.doseMlxh(lux, state.years);
   return core.remaining(dose, pigment.sensitivity, !state.uv, lossFor(colorantOf(layer)))[which];
 }
 
-const strengths = () =>
+const strengths = (lux = state.lux) =>
   [0, 1].map((i) => {
     const layer = painting().layers[i];
-    return settings(layer).on ? fraction(layer) : 0;
+    return settings(layer).on ? fraction(layer, state.case, lux) : 0;
   });
+const twoLights = () => state.mode === 'light' && state.otherLux > 0;
+const lightName = (lux) => LIGHTS.find((l) => l.lux === lux).name;
 
 const lutCache = new Map();
 function lutFor(layer) {
@@ -77,7 +80,7 @@ function draw() {
       uploaded[i] = lut;
     }
   });
-  renderer.draw(strengths(), state.split);
+  renderer.draw(strengths(), state.split, twoLights() ? strengths(state.otherLux) : [0, 0]);
   const d = $('divider');
   d.style.left = `${state.split * 100}%`;
   d.hidden = state.split <= 0.005 || state.split >= 0.995;
@@ -139,6 +142,11 @@ const chip = (rgb, caption) => {
   return el('figure', { className: 'swatch' }, box, el('figcaption', {}, el('span', { textContent: caption }), el('b', { textContent: core.colourName(rgb) })));
 };
 const percent = (v) => (v > 0 && v < 0.01 ? 'under 1%' : `${Math.round(v * 100)}%`);
+// "86% left (62% to 95%)", or just "under 1% left" when the range adds nothing.
+const leftText = ({ low, mid, high }) => {
+  const [a, b, c] = [low, mid, high].map(percent);
+  return `${b} left${a === b && b === c ? '' : ` (${a} to ${c})`}`;
+};
 
 // ---------- The report ----------
 
@@ -148,11 +156,12 @@ function renderLabel() {
     el('p', { className: 'artist', textContent: p.artist }),
     el('h2', {}, el('cite', { textContent: p.title }), `, ${p.date}`),
     el('p', { className: 'lede', textContent: p.summary }),
-    el('dl', { className: 'record' },
+    el('p', { className: 'assume' }, el('b', { textContent: 'Our biggest assumption: ' }), p.assume),
+    el('p', { className: 'found' }, 'Research: ', link(p.source)),
+    el('details', {}, el('summary', { textContent: 'About the painting' }), el('dl', { className: 'record' },
       ...[['Medium', p.medium], ['Museum', p.museum], ['Accession no.', p.accession], ['Credit', p.credit], ['Image', p.licence]]
         .flatMap(([k, v]) => [el('dt', { textContent: k }), el('dd', { textContent: v })]),
-      el('dt', { textContent: 'Record' }), el('dd', {}, el('a', { href: p.link, textContent: 'Museum page' })),
-      el('dt', { textContent: 'Research' }), el('dd', {}, link(p.source))),
+      el('dt', { textContent: 'Record' }), el('dd', {}, el('a', { href: p.link, textContent: 'Museum page' })))),
   );
 }
 
@@ -197,13 +206,17 @@ function renderResults() {
     const now = colourAt(i, share);
     const start = colourAt(i, s.on ? 1 : 0);
     const today = typicalColour(i).today;
-    $(`pair${i}`).replaceChildren(chip(today, 'Today'), chip(start, 'Estimate'), chip(now, 'On screen'));
+    const share2 = s.on ? fraction(layer, state.case, state.otherLux || state.lux) : 0;
+    $(`pair${i}`).replaceChildren(...(twoLights()
+      ? [chip(start, 'New'), chip(now, lightName(state.lux)), chip(colourAt(i, share2), lightName(state.otherLux))]
+      : [chip(start, 'Before (estimate)'), chip(now, 'On screen'), chip(today, 'Today')]));
     let note = '';
     if (state.mode === 'light') {
       if (layer.kind === 'paint') {
         note = 'Held at the estimated starting colour. No light-based rate is available for this chemical change.';
       } else {
-        note = `Colorant left after ${state.years} years: ${percent(fraction(layer, 'mid'))} (range ${percent(fraction(layer, 'low'))} to ${percent(fraction(layer, 'high'))}). Light sensitivity: ${core.SENSITIVITY[PIGMENTS[s.pigment].sensitivity].label}.`;
+        const left = (lux) => `${lightName(lux)}: ${leftText(Object.fromEntries(['low', 'mid', 'high'].map((which) => [which, fraction(layer, which, lux)])))}.`;
+        note = state.years === 0 ? 'New paint: nothing has faded yet. Move the years slider.' : `After ${plainYears()}. ${left(state.lux)} ${twoLights() ? left(state.otherLux) : ''} Light sensitivity: ${core.SENSITIVITY[PIGMENTS[s.pigment].sensitivity].label}.`;
       }
     }
     $(`left${i}`).textContent = note;
@@ -211,28 +224,28 @@ function renderResults() {
   });
   const lead = state.mode === 'history'
     ? `Reconstruction with ${Math.round(state.faded * 100)} percent of the lost change applied.`
-    : `After ${state.years} years at ${state.lux} lux.`;
+    : `After ${plainYears()} at ${state.lux} lux.`;
   const message = `${lead} ${spoken.join('. ')}.`;
   clearTimeout(renderResults.timer);
   renderResults.timer = setTimeout(() => ($('status').textContent = message), 250);
-  $('canvas').setAttribute('aria-label', `${painting().title} by ${painting().artist}. Left of the line: ${message} Right of the line: the museum photo.`);
+  $('canvas').setAttribute('aria-label', `${painting().title} by ${painting().artist}. Left of the line: ${message} Right of the line: ${twoLights() ? `the same painting at ${state.otherLux} lux` : 'the museum photo'}.`);
   renderSurvival();
 }
 
 function renderSurvival() {
   $('survival').hidden = state.mode !== 'light';
   if (state.mode !== 'light') return;
-  const light = LIGHTS.find((l) => l.lux === state.lux);
-  $('survivalIntro').textContent = `The same pale tint of each paint after ${state.years} years, ${light.name.toLowerCase()} (${light.note}), ultraviolet ${state.uv ? 'filtered out' : 'present'}. The three boxes are worst, middle and best case.`;
+  const sides = [state.lux, ...(twoLights() ? [state.otherLux] : [])];
+  $('survivalIntro').textContent = state.years === 0 ? 'Five paints in the same pale tint, all new. Move the years slider to see which survive.' : `The same pale tint of five paints after ${plainYears()}, ultraviolet ${state.uv ? 'filtered out' : 'present'}. First box: new paint. Then: ${sides.map((lux) => `${lightName(lux).toLowerCase()} (${LIGHTS.find((l) => l.lux === lux).note})`).join(', ')}.`;
   $('swatches').replaceChildren(...['eosin', 'brazilwood', 'yellowlake', 'madder', 'steadyRed'].map((key) => {
     const p = PIGMENTS[key];
     const k = core.curve[p.colorant ?? 'madder']();
     const paper = new Array(36).fill(0.85);
     const at = (share) => core.spectrumToRgb(core.addGlaze(paper, k, 0.6 * share));
-    const left = core.remaining(core.doseMlxh(state.lux, state.years), p.sensitivity, !state.uv, lossFor(p.colorant ?? 'madder'));
-    const boxes = ['low', 'mid', 'high'].map((c) => {
-      const box = el('span', { className: 'chip', title: `${c === 'mid' ? 'middle' : c === 'low' ? 'worst' : 'best'} case: ${percent(left[c])} left` });
-      box.style.background = css(at(left[c]));
+    const left = sides.map((lux) => core.remaining(core.doseMlxh(lux, state.years), p.sensitivity, !state.uv, lossFor(p.colorant ?? 'madder')));
+    const boxes = left.map((range) => {
+      const box = el('span', { className: 'chip' });
+      box.style.background = css(at(range[state.case]));
       return box;
     });
     const fresh = el('span', { className: 'chip new', title: 'new paint' });
@@ -240,19 +253,22 @@ function renderSurvival() {
     return el('li', {},
       el('b', { textContent: p.name }),
       el('span', { className: 'strip' }, fresh, el('span', { className: 'arrow', textContent: '→' }), ...boxes),
-      el('span', { textContent: `${percent(left.mid)} of the colorant left (${percent(left.low)} to ${percent(left.high)}); looks ${core.colourName(at(left.mid))}. ${p.note}` }));
+      el('span', { textContent: `${state.years === 0 ? '' : sides.map((lux, i) => `${lightName(lux)}: ${leftText(left[i])}.`).join(' ')} ${p.note}` }));
   }));
 }
 
 // ---------- Controls ----------
 
+const plainYears = () => (state.years === 0 ? 'no time' : state.years === 1 ? '1 year' : `${state.years} years`);
+
 function update() {
-  $('fadedText').textContent = state.faded === 0 ? 'model start' : state.faded === 1 ? 'museum photo' : `${Math.round(state.faded * 100)}% toward today`;
+  $('fadedText').textContent = state.faded === 0 ? 'before fading' : state.faded === 1 ? 'as it is today' : `${Math.round(state.faded * 100)}% faded`;
   $('faded').setAttribute('aria-valuetext', $('fadedText').textContent);
-  $('yearsText').textContent = `${state.years} years`;
-  $('years').setAttribute('aria-valuetext', `${state.years} years`);
+  $('yearsText').textContent = state.years === 0 ? 'new paint' : plainYears();
+  $('years').setAttribute('aria-valuetext', $('yearsText').textContent);
   $('years').value = state.years;
-  $('leftTag').textContent = state.mode === 'history' ? 'Reconstruction' : `Model: after ${state.years} years`;
+  $('leftTag').textContent = state.mode === 'history' ? 'Reconstruction' : lightName(state.lux);
+  $('rightTag').textContent = twoLights() ? lightName(state.otherLux) : 'Museum photo, today';
   draw();
   renderResults();
 }
@@ -312,7 +328,7 @@ function wire() {
     const button = el('button', {}, el('cite', { textContent: p.id === 'mignon' ? 'Flowers and a Watch' : p.title }), el('span', { textContent: p.artist.split(' ').pop() === 'Gogh' ? 'Van Gogh' : 'Mignon' }));
     button.onclick = () => {
       state.painting = i;
-      $('report').scrollTop = 0;
+      scrollTo(0, 0);
       // The yellow rose is small in the whole painting, so start close.
       state.close = p.id === 'mignon';
       history.replaceState(null, '', `#${p.id}`);
@@ -324,16 +340,18 @@ function wire() {
   $('modeLight').onclick = () => setMode('light');
   $('faded').oninput = (e) => { state.faded = e.target.value / 100; update(); };
   $('split').oninput = (e) => { state.split = e.target.value / 100; draw(); };
+  // Any touch of the page stops the opening sweep.
+  for (const type of ['pointerdown', 'keydown', 'input']) document.addEventListener(type, () => { sweep.stopped = true; }, { capture: true });
   $('years').oninput = (e) => { state.years = Number(e.target.value); update(); };
   $('uv').checked = state.uv;
   $('uv').onchange = (e) => { state.uv = e.target.checked; update(); };
   $('case').onchange = (e) => { state.case = e.target.value; update(); };
   document.querySelectorAll('[data-years]').forEach((b) => (b.onclick = () => { state.years = Number(b.dataset.years); update(); }));
-  $('lights').append(...LIGHTS.map((l) => {
-    const input = el('input', { type: 'radio', name: 'lux', value: l.lux, checked: l.lux === state.lux });
-    input.onchange = () => { state.lux = l.lux; update(); };
-    return el('label', {}, input, el('span', {}, el('b', { textContent: l.name }), el('small', { textContent: l.note })));
-  }));
+  for (const [id, key] of [['luxLeft', 'lux'], ['luxRight', 'otherLux']]) {
+    $(id).append(...LIGHTS.map((l) => el('option', { value: l.lux, textContent: `${l.name}, ${l.note}`, selected: l.lux === state[key] })),
+      ...(key === 'otherLux' ? [el('option', { value: 0, textContent: 'Museum photo, today' })] : []));
+    $(id).onchange = (e) => { state[key] = Number(e.target.value); update(); };
+  }
   $('closeUp').onclick = () => { state.close = !state.close; showPainting(); };
 
   const frame = $('frame');
@@ -348,6 +366,21 @@ function wire() {
 
   $('sources').replaceChildren(...Object.keys(SOURCES).map((key) =>
     el('li', {}, link(key), SOURCES[key].title ? `. ${SOURCES[key].title}` : '', SOURCES[key].licence ? ` (${SOURCES[key].licence})` : '')));
+}
+
+// The first thing you see is the painting as it hangs today. Then the lost colour comes back once.
+const sweep = { stopped: false };
+function playSweep() {
+  const target = 0.55, from = performance.now() + 1100, length = 2600;
+  const step = (now) => {
+    if (sweep.stopped) return;
+    const t = Math.min(1, Math.max(0, (now - from) / length));
+    state.split = target * (1 - (1 - t) ** 3);
+    $('split').value = Math.round(state.split * 100);
+    draw();
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }
 
 async function start() {
@@ -373,7 +406,10 @@ async function start() {
     state.painting = wanted;
     state.close = PAINTINGS[wanted].id === 'mignon';
   }
+  const moving = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (moving) state.split = 0;
   await showPainting();
+  if (moving) playSweep();
   window.beforeItFaded = { pixel: (x, y) => renderer.pixel(x, y), renderer: renderer.kind };
 }
 

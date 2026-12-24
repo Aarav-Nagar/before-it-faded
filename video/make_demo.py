@@ -43,14 +43,14 @@ SCENES = [
      "Change the assumed strength and compare the colour swatches.", "strength"),
     ("The pink wall has a different kind of evidence. A sample identifies the dye. The area is an estimate.",
      "A wall sample identifies the red. The extent of the pink is estimated.", "wall"),
+    ("Now hang the new painting in two rooms. On the left, a dim gallery. On the right, a bright window.",
+     "The same new painting in two rooms: 50 lux and 5,000 lux.", "gallery"),
+    ("Move the years. By ten years, the model leaves most of the red in the gallery, and almost none by the window.",
+     "Middle case after 10 years: 86% left in the dim gallery, under 1% by the window.", "window"),
+    ("Take away the ultraviolet filter, or paint the wall with a steadier red. Now the pink survives by the window.",
+     "A lightfast red keeps most of its colour. This is a what-if choice.", "pigment"),
     ("In Roses, try removing just the red from the flowers. The pink on the table stays.",
      "Roses has separate controls for the flowers and the table.", "roses"),
-    ("What if we were choosing a room for the picture? Start with fifty years in a dim gallery.",
-     "Try 50 years in a dim gallery at 50 lux.", "gallery"),
-    ("Now put it by a bright window. The model estimates how different light doses could affect the paint.",
-     "A 5,000 lux window gives 100 times the light exposure.", "window"),
-    ("Switch the pigment, or the ultraviolet filter. These are hypothetical choices, with a range of outcomes.",
-     "Try another pigment or change the ultraviolet filter.", "pigment"),
     ("In this old Dutch still life, chemical changes hid highlights in a yellow rose.",
      "Abraham Mignon   •   Still Life with Flowers and a Watch", "rose"),
     ("The yellow pigment broke down. Here, a simple light clock would give the wrong impression.",
@@ -71,8 +71,8 @@ def ready(p, name):
 
 def report(p, selector):
     p.evaluate("""sel => {
-        const pane=document.querySelector('#report'), el=document.querySelector(sel);
-        pane.scrollTop += el.getBoundingClientRect().top - pane.getBoundingClientRect().top - 16;
+        const el=document.querySelector(sel);
+        window.scrollTo({top: Math.max(0, scrollY + el.getBoundingClientRect().top - 16), behavior: 'instant'});
     }""", selector)
 
 
@@ -104,6 +104,7 @@ def scene(p, key):
         yield 40
         p.locator('#on1').check()
     elif key == 'roses':
+        p.locator('#modeHistory').click()
         p.locator('#paintings button').nth(1).click()
         ready(p, 'roses')
         report(p, '#layers .layer')
@@ -113,16 +114,14 @@ def scene(p, key):
         p.locator('#on0').check()
     elif key == 'gallery':
         p.locator('#modeLight').click()
-        p.locator('input[name=lux][value="50"]').check()
-        report(p, '#layers .layer')
+        p.evaluate("window.scrollTo({top:0,behavior:'instant'})")
     elif key == 'window':
-        p.locator('input[name=lux][value="5000"]').check()
-        report(p, '#survival')
+        yield from track(p, '#years', 0, 10, 10)
     elif key == 'pigment':
-        report(p, '#layers .layer')
+        report(p, '#layers .layer:nth-child(2)')
         p.locator('#uv').uncheck()
-        yield 36
-        p.locator('#pigment0').select_option('steadyRed')
+        yield 60
+        p.locator('#pigment1').select_option('steadyRed')
     elif key == 'rose':
         p.locator('#modeHistory').click()
         p.locator('#paintings button').nth(2).click()
@@ -221,7 +220,7 @@ def capture(tmp, lengths):
         with sync_playwright() as p:
             exe = pathlib.Path(os.environ.get('LOCALAPPDATA', '')) / 'ms-playwright/chromium-1255/chrome-win64/chrome.exe'
             browser = p.chromium.launch(executable_path=str(exe) if exe.exists() else None, args=['--enable-unsafe-swiftshader'])
-            page = browser.new_page(viewport={'width': 1440, 'height': 720}, device_scale_factor=4/3)
+            page = browser.new_page(viewport={'width': 1440, 'height': 720}, device_scale_factor=4/3, reduced_motion='reduce')
             errors = []
             page.on('pageerror', lambda e: errors.append(str(e)))
             page.goto(url, wait_until='networkidle', timeout=90000)

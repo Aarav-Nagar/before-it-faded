@@ -45,7 +45,7 @@ def main():
 
             # 1. Responsive & overflow check across 320px, 375px, 1440px and all 3 paintings
             for vw, vh in ((320, 740), (375, 740), (1440, 900)):
-                page = browser.new_page(viewport={'width': vw, 'height': vh})
+                page = browser.new_page(viewport={'width': vw, 'height': vh}, reduced_motion='reduce')
                 errors = []
                 page.on('pageerror', lambda e: errors.append(f'pageerror: {e}'))
                 page.on('console', lambda m: errors.append(f'console.{m.type}: {m.text}') if m.type == 'error' else None)
@@ -68,7 +68,7 @@ def main():
                 page.close()
 
             # 2. Functional checks on desktop (WebGL2 + controls + close-up + keyboard)
-            page = browser.new_page(viewport={'width': 1600, 'height': 1067})
+            page = browser.new_page(viewport={'width': 1600, 'height': 1067}, reduced_motion='reduce')
             errors = []
             page.on('pageerror', lambda e: errors.append(f'pageerror: {e}'))
             page.on('console', lambda m: errors.append(f'console.{m.type}: {m.text}') if m.type == 'error' else None)
@@ -127,12 +127,15 @@ def main():
             page.wait_for_timeout(150)
             assert page.locator('#yearsText').inner_text() == '151 years'
 
-            page.click('input[name="lux"][value="5000"]')
+            assert page.locator('#rightTag').inner_text() == 'By a window'
+            page.select_option('#luxLeft', '5000')
+            page.select_option('#luxRight', '0')
             page.uncheck('#uv')
             page.select_option('#case', 'low')
             page.wait_for_timeout(200)
             assert '5,000 lux' in page.locator('#survivalIntro').inner_text()
             assert 'ultraviolet present' in page.locator('#survivalIntro').inner_text()
+            assert page.locator('#rightTag').inner_text() == 'Museum photo, today'
 
             # Test layer toggle & strength slider live oninput
             page.locator('#strength0').fill('140')
@@ -150,7 +153,7 @@ def main():
             page.close()
 
             # 3. Verify 2D canvas fallback renderer (?canvas)
-            page = browser.new_page(viewport={'width': 1280, 'height': 800})
+            page = browser.new_page(viewport={'width': 1280, 'height': 800}, reduced_motion='reduce')
             c_errors = []
             page.on('pageerror', lambda e: c_errors.append(f'pageerror: {e}'))
             page.on('console', lambda m: c_errors.append(f'console.{m.type}: {m.text}') if m.type == 'error' else None)
@@ -161,7 +164,27 @@ def main():
             c_left = page.evaluate('window.beforeItFaded.pixel(0.15, 0.15)')
             c_right = page.evaluate('window.beforeItFaded.pixel(0.85, 0.15)')
             assert c_left != c_right, f'canvas fallback expected difference: {c_left} vs {c_right}'
+            # Two rooms: the right side fades more than the left after 10 years.
+            page.click('#modeLight')
+            page.click('[data-years="10"]')
+            page.wait_for_timeout(300)
+            dim, bright = (page.evaluate(f'window.beforeItFaded.pixel({x}, 0.15)') for x in (0.15, 0.85))
+            pinkness = [px[0] - px[1] for px in (dim, bright)]
+            assert pinkness[0] > pinkness[1] + 5, f'dim room should keep more pink than the window: {dim} vs {bright}'
             check_page_clean(page, 'canvas fallback', c_errors)
+            page.close()
+
+            # 4. The opening: today's photo first, then the lost colour. Any input stops it.
+            page = browser.new_page(viewport={'width': 1280, 'height': 800})
+            page.goto(url)
+            page.wait_for_selector('body[data-ready="irises"]', timeout=20000)
+            assert float(page.input_value('#split')) < 40, 'the opening should start near the museum photo'
+            page.wait_for_function("document.querySelector('#split').value === '55'", timeout=20000)
+            page.reload()
+            page.wait_for_selector('body[data-ready="irises"]', timeout=20000)
+            page.locator('#split').fill('20')
+            page.wait_for_timeout(4500)
+            assert page.input_value('#split') == '20', 'using a control should stop the opening'
             page.close()
 
             browser.close()

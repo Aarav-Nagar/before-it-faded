@@ -1,59 +1,59 @@
 1
-00:00:00,000 --> 00:00:05,280
+00:00:00,000 --> 00:00:05,080
 What colour was the wall behind Van Gogh’s Irises?
 
 2
-00:00:05,320 --> 00:00:11,800
+00:00:05,120 --> 00:00:11,760
 Drag to compare the estimate with the museum photograph.
 
 3
-00:00:11,840 --> 00:00:16,640
+00:00:11,800 --> 00:00:16,600
 Paint samples preserve evidence of a red dye called eosin.
 
 4
-00:00:16,680 --> 00:00:23,720
+00:00:16,640 --> 00:00:23,560
 The scan helps locate a dye. Its original strength is uncertain.
 
 5
-00:00:23,760 --> 00:00:29,280
+00:00:23,600 --> 00:00:29,120
 Change the assumed strength and compare the colour swatches.
 
 6
-00:00:29,320 --> 00:00:36,040
+00:00:29,160 --> 00:00:35,840
 A wall sample identifies the red. The extent of the pink is estimated.
 
 7
-00:00:36,080 --> 00:00:41,880
-Roses has separate controls for the flowers and the table.
+00:00:35,880 --> 00:00:42,640
+The same new painting in two rooms: 50 lux and 5,000 lux.
 
 8
-00:00:41,920 --> 00:00:47,200
-Try 50 years in a dim gallery at 50 lux.
+00:00:42,680 --> 00:00:49,960
+Middle case after 10 years: 86% left in the dim gallery, under 1% by the window.
 
 9
-00:00:47,240 --> 00:00:53,000
-A 5,000 lux window gives 100 times the light exposure.
+00:00:50,000 --> 00:00:57,640
+A lightfast red keeps most of its colour. This is a what-if choice.
 
 10
-00:00:53,040 --> 00:01:00,200
-Try another pigment or change the ultraviolet filter.
+00:00:57,680 --> 00:01:03,440
+Roses has separate controls for the flowers and the table.
 
 11
-00:01:00,240 --> 00:01:06,200
+00:01:03,480 --> 00:01:09,360
 Abraham Mignon   •   Still Life with Flowers and a Watch
 
 12
-00:01:06,240 --> 00:01:12,000
+00:01:09,400 --> 00:01:15,000
 The model assigns no fading clock to these degraded highlights.
 
 13
-00:01:12,040 --> 00:01:18,480
+00:01:15,040 --> 00:01:21,680
 Mean colour error was 1.71 for the blend and 2.39 for the pigment fade.
 
 14
-00:01:18,520 --> 00:01:24,640
+00:01:21,720 --> 00:01:28,000
 The research supports a direction of change. You can test the estimate.
 
 15
-00:01:24,680 --> 00:01:31,840
+00:01:28,040 --> 00:01:35,120
 Before It Faded   •   Aarav Nagar   •   AI-assisted build and synthetic voice

@@ -16,7 +16,7 @@ in vec2 uv;
 out vec4 colour;
 uniform sampler2D photo, mask;
 uniform sampler3D lutA, lutB;
-uniform vec2 strength;
+uniform vec2 strength, other;
 uniform float split;
 
 vec3 change(sampler3D lut, vec3 c, float s) {
@@ -32,8 +32,9 @@ vec3 change(sampler3D lut, vec3 c, float s) {
 
 void main() {
   vec3 c = texture(photo, uv).rgb;
-  if (uv.x < split) {
-    vec2 w = texture(mask, uv).rg * strength;
+  vec2 s = uv.x < split ? strength : other;
+  if (s.x + s.y > 0.0) {
+    vec2 w = texture(mask, uv).rg * s;
     c = clamp(c + change(lutA, c, w.x), 0.0, 1.0);
     c = clamp(c + change(lutB, c, w.y), 0.0, 1.0);
   }
@@ -70,7 +71,7 @@ function glRenderer(canvas, gl) {
       gl.uniform1i(gl.getUniformLocation(program, name), unit);
       return { texture, target, unit };
     });
-    locations = { strength: gl.getUniformLocation(program, 'strength'), split: gl.getUniformLocation(program, 'split') };
+    locations = { strength: gl.getUniformLocation(program, 'strength'), other: gl.getUniformLocation(program, 'other'), split: gl.getUniformLocation(program, 'split') };
   };
   setUp();
   const bind = (i) => {
@@ -92,9 +93,11 @@ function glRenderer(canvas, gl) {
       bind(2 + i);
       gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA16F, GRID, GRID, GRID * LEVELS, 0, gl.RGBA, gl.FLOAT, lut);
     },
-    draw(strength, split) {
+    // `strength` colours the left of the line and `other` the right. [0, 0] is the plain photo.
+    draw(strength, split, other = [0, 0]) {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(locations.strength, strength[0], strength[1]);
+      gl.uniform2f(locations.other, other[0], other[1]);
       gl.uniform1f(locations.split, split);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
@@ -115,15 +118,16 @@ function canvasRenderer(canvas) {
     ctx.drawImage(image, 0, 0, width, height);
     return ctx.getImageData(0, 0, width, height);
   };
-  const paint = (strength, split) => {
+  const paint = (strength, split, other) => {
     const out = ctx.createImageData(width, height);
     const d = out.data;
     d.set(photo.data);
     for (let p = 0; p < d.length; p += 4) {
-      if ((p / 4) % width >= split * width) continue;
+      const side = (p / 4) % width < split * width ? strength : other;
+      if (!side[0] && !side[1]) continue;
       let c = [d[p] / 255, d[p + 1] / 255, d[p + 2] / 255];
       for (let layer = 0; layer < 2; layer++) {
-        const w = (mask.data[p + layer] / 255) * strength[layer];
+        const w = (mask.data[p + layer] / 255) * side[layer];
         if (w > 0.004 && luts[layer]) c = sampleLut(luts[layer], c, w);
       }
       d[p] = c[0] * 255;
@@ -144,14 +148,14 @@ function canvasRenderer(canvas) {
     setLut(i, lut) {
       luts[i] = lut;
     },
-    draw(strength, split) {
+    draw(strength, split, other = [0, 0]) {
       const waiting = pending !== null;
-      pending = [strength, split];
+      pending = [strength, split, other];
       if (waiting) return;
       requestAnimationFrame(() => {
-        const [s, x] = pending;
+        const next = pending;
         pending = null;
-        paint(s, x);
+        paint(...next);
       });
     },
     pixel(x, y) {

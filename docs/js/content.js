@@ -69,6 +69,7 @@ export const PAINTINGS = [
     link: 'https://www.metmuseum.org/art/collection/search/436528',
     source: 'centeno',
     summary: 'The flowers were more purple and the wall behind them was pink. A red dye in the paint has faded.',
+    assume: 'we make the whole wall pink. Lab tests found the red at the left edge only.',
     close: 'Flowers',
     layers: [
       {
@@ -108,6 +109,7 @@ export const PAINTINGS = [
     link: 'https://www.metmuseum.org/art/collection/search/436534',
     source: 'centeno',
     summary: 'These white roses were painted pink, on a pink table.',
+    assume: 'which strokes were pink. The red was mapped in one area, and we guessed the rest.',
     close: 'Mapped area',
     layers: [
       {
@@ -148,6 +150,7 @@ export const PAINTINGS = [
     link: 'https://www.rijksmuseum.nl/en/collection/SK-A-268',
     source: 'dekeyser',
     summary: 'The yellow rose looks flat and brown today. It was painted with bright highlights and soft shadows.',
+    assume: 'the exact yellow. We know it was bright, not which shade.',
     close: 'Yellow rose',
     layers: [
       {
