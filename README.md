@@ -1,45 +1,59 @@
 # Before It Faded
 
-[Open the interactive paintings](https://aarav-nagar.github.io/before-it-faded/) · [Method](METHOD.md) · [What the colour test showed](VALIDATION.md)
+**The wall behind Van Gogh's *Irises* used to be pink. Drag a line across the painting to see it.**
 
-**Would you have guessed that the wall behind Van Gogh's *Irises* was pink?** Drag a line across three flower paintings to compare the museum photo with one possible reconstruction of the lost colour. Each change says what was measured and what we estimated.
+[**Open the site**](https://aarav-nagar.github.io/before-it-faded/) · [How it works](METHOD.md) · [How well it works](VALIDATION.md)
 
-![Irises with a pink reconstruction on the left and the museum photo on the right](docs/screenshot.png)
+![Irises: a pink reconstruction on the left, the museum photo today on the right](docs/screenshot.png)
 
-## Try it
+## What it does
 
-1. Drag the line on *Irises*. Van Gogh wrote of a "pink background", [The Met says](https://www.metmuseum.org/art/collection/search/436528). The left side adds back a red dye that conservators found in the paint.
-2. Open the close-up and move the strength slider. The published paper does not give the original strength, so this is our guess, and the one to challenge.
-3. Choose "Try your own light" and press "10 years". The left side hung in a dim gallery, the right side by a bright window. Then change a room, the paint or the ultraviolet filter.
-4. Open the Mignon still life. Its bright highlights broke down through a chemical reaction, so the app gives them no light clock. The yellow glaze in the shadows does fade with light.
+Some old paints fade in light. Before It Faded takes three famous flower paintings and shows one possible version of the color they lost, next to how they look today.
+
+- **Drag the line** to compare then and now.
+- **Change our guess.** Scientists found the red dye but not how strong it was, so you can set the strength yourself.
+- **Try your own light.** Hang the paint in a dim gallery or by a bright window, then skip ahead 10 years.
+- **See what is known.** Each change says what was measured and what we estimated.
+
+## How do we know it was pink?
+
+Van Gogh wrote about a "pink background", [The Met says](https://www.metmuseum.org/art/collection/search/436528), and conservators found a red dye in the paint that is left. The Met's researchers made their own digital version in 2015. This site lets anyone change the guesses.
 
 ## How it works
 
-Each pixel gets a smooth reflectance curve that matches its colour. Kubelka-Munk theory then adds the absorption of the missing dye, in areas located by published element maps where those exist. WebGL draws the result, with a plain canvas fallback. Light doses and sensitivities come from the Canadian Conservation Institute.
-
-## What is new here
-
-The Met's researchers measured colours in the surviving paint and showed their own digital recolouring of both Van Gogh paintings in 2015. This page lets anyone change the guesses, see which parts were measured, and test the paint under different light.
+1. Published maps of the paint show where the dye was. Where there was no map, areas were marked by hand or picked by color.
+2. A standard model of how paint absorbs light adds the dye back, pixel by pixel. The strength for the petals was chosen by eye so the purple would show.
+3. For the fading test, light levels and fading speeds come from the Canadian Conservation Institute.
 
 ## How good is it?
 
-On 11 published madder swatches, a simple colour blend fit better than the pigment model: mean colour error 1.71 against 2.39. Leaving the colour alone scored 2.53. Adding the lost colour back, as the app does, scored 2.52, hardly better than doing nothing. Those swatches are madder in acrylic, a different material from Van Gogh's eosin in oil. The research supports the direction of each change. The exact original colours are unknown.
+**Treat the colors as a good guess, not the answer.** We tested the method on 11 published paint samples, comparing paint kept behind UV-blocking plastic with uncovered paint. Each method was allowed its best-fitting amount.
 
-## Run the checks
+| Method | Average color error (lower is better) |
+|---|---|
+| **Fading the color:** simple blend | 1.71 |
+| **Fading the color:** paint model | 2.39 |
+| **Adding color back:** simple blend | 1.73 |
+| **Adding color back:** paint model, as the site does | 2.52 |
+| Doing nothing | 2.53 |
+
+So on those samples the site's method was hardly better than doing nothing, and a simple blend did better. They are also a different paint from Van Gogh's. The research supports which way each color changed. Nobody knows the exact original colors.
+
+## Run it on your computer
 
 You need Node 22 and Python 3.
 
 ```sh
-npm test
-pip install playwright pillow numpy
-python -m playwright install chromium
-npm run validate
-npm run check
 npm run serve
+npm test
 ```
+
+For the browser checks, also run `pip install playwright pillow numpy` and `python -m playwright install chromium`, then `npm run validate` and `npm run check`.
 
 ## Credits
 
-Paintings: The Metropolitan Museum of Art (CC0) and Rijksmuseum (Public Domain). Research: Centeno and others (2017) and De Keyser and others (2022), both CC BY 4.0; their element maps were used to make the masks. Swatch data: [Fading of Madder Lake Pigment](https://doi.org/10.5281/zenodo.18957350) (CC0). Fonts: IBM Plex, SIL Open Font Licence.
-
-At Aarav Nagar's request, Claude Code, Gemini in Antigravity and OpenAI Codex helped develop the software, tests, analysis, text and demo. The demo narration uses a synthetic Piper voice. Code is under the [MIT licence](LICENSE).
+- **Paintings:** The Metropolitan Museum of Art (CC0) and Rijksmuseum (Public Domain).
+- **Research:** Centeno and others (2017) and De Keyser and others (2022), both CC BY 4.0. Their maps were used to find where the dye was.
+- **Paint samples:** [Fading of Madder Lake Pigment](https://doi.org/10.5281/zenodo.18957350) (CC0). **Font:** IBM Plex, SIL Open Font License.
+- **AI help:** Claude Code, Gemini in Antigravity and OpenAI Codex helped with the software, tests, analysis, text and demo, at Aarav Nagar's request. The demo voice is computer generated.
+- **Code:** [MIT](LICENSE).
