@@ -52,6 +52,8 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 410px)
 .wall { flex: 1; min-height: 0; background: var(--wall); display: grid; place-items: center; padding: 18px; container-type: size; position: relative; }
 .frame { position: relative; width: min(100cqw, 100cqh * var(--ratio, 1.26)); aspect-ratio: 1.26; box-shadow: 0 10px 30px rgb(0 0 0 / 0.35); touch-action: pan-y; cursor: ew-resize; user-select: none; }
 canvas { display: block; width: 100%; height: 100%; }
+.frame.waiting { background-size: 100% 100%; }
+.frame.waiting > * { visibility: hidden; }
 .divider { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px solid #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.6); pointer-events: none; }
 .divider span { position: absolute; top: 50%; left: -17px; width: 32px; height: 32px; margin-top: -16px; border-radius: 50%; background: #fff; border: 1px solid #000; }
 .divider span::after { content: '‹ ›'; position: absolute; inset: 0; display: grid; place-items: center; font: 600 15px/1 var(--mono); color: #000; }

@@ -292,9 +292,20 @@ const loadImage = (src) => new Promise((resolve, reject) => {
   image.src = src;
 });
 
+/** Shows a small copy of today's photo, at the right shape, until the full one is ready. */
+function showPreview() {
+  const view = views[painting().id][state.close ? 'close' : 'whole'];
+  const frame = $('frame');
+  frame.classList.add('waiting');
+  frame.style.backgroundImage = `url("${view.small}")`;
+  frame.style.aspectRatio = `${view.width} / ${view.height}`;
+  frame.parentElement.style.setProperty('--ratio', view.width / view.height);
+}
+
 let request = 0;
 async function showPainting() {
   const mine = ++request;
+  showPreview();
   delete document.body.dataset.ready;
   const p = painting();
   const view = views[p.id];
@@ -317,11 +328,10 @@ async function showPainting() {
   }
   renderer.setImages(...images.shown);
   uploaded.fill(null);
-  $('frame').style.aspectRatio = `${images.shown[0].naturalWidth} / ${images.shown[0].naturalHeight}`;
-  $('frame').parentElement.style.setProperty('--ratio', images.shown[0].naturalWidth / images.shown[0].naturalHeight);
   $('caption').textContent = `${p.artist}, ${p.title}${state.close ? ` (${p.close.toLowerCase()})` : ''}. ${p.museum}. `;
   $('loading').hidden = true;
   update();
+  $('frame').classList.remove('waiting');
   document.body.dataset.ready = `${p.id}${state.close ? '-close' : ''}`;
 }
 
@@ -401,23 +411,29 @@ async function start() {
     if (!r.ok) throw new Error(`${url}: ${r.status}`);
     return r;
   };
-  const [buffer, viewData, eosin, validation] = await Promise.all([
-    fetchOk('data/spectra.bin').then((r) => r.arrayBuffer()),
-    fetchOk('data/views.json').then((r) => r.json()),
-    fetchOk('data/eosin.json').then((r) => r.json()),
-    fetchOk('data/validation.json').then((r) => r.json()),
-  ]);
-  spectra = Float32Array.from(new Uint16Array(buffer), (v) => v / 65535);
-  views = viewData;
-  core.setEosin(eosin.values);
-  $('validationLine').textContent = validation.summary;
-  renderer = createRenderer($('canvas'), { forceCanvas: new URLSearchParams(location.search).has('canvas') });
-  wire();
   const wanted = PAINTINGS.findIndex((p) => `#${p.id}` === location.hash);
   if (wanted >= 0) {
     state.painting = wanted;
     state.close = PAINTINGS[wanted].id === 'mignon';
   }
+  // The painting is the slowest part, so it starts loading along with the data.
+  const early = fetchOk('data/views.json').then((r) => r.json()).then((data) => {
+    views = data;
+    showPreview();
+    const { image, mask } = views[painting().id].whole;
+    for (const src of [image, mask]) loadImage(src).catch(() => {}); // showPainting reports a failure
+  });
+  const [buffer, , eosin, validation] = await Promise.all([
+    fetchOk('data/spectra.bin').then((r) => r.arrayBuffer()),
+    early,
+    fetchOk('data/eosin.json').then((r) => r.json()),
+    fetchOk('data/validation.json').then((r) => r.json()),
+  ]);
+  spectra = Float32Array.from(new Uint16Array(buffer), (v) => v / 65535);
+  core.setEosin(eosin.values);
+  $('validationLine').textContent = validation.summary;
+  renderer = createRenderer($('canvas'), { forceCanvas: new URLSearchParams(location.search).has('canvas') });
+  wire();
   const moving = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (moving) state.split = 0;
   await showPainting();

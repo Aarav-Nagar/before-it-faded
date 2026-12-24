@@ -79,6 +79,9 @@ def main():
             page.evaluate('() => document.fonts.ready')
             page.wait_for_timeout(400)
 
+            waiting = page.evaluate("document.querySelector('#frame').classList.contains('waiting')")
+            assert not waiting, 'the preview is still showing after the painting loaded'
+
             renderer_kind = page.evaluate('window.beforeItFaded.renderer')
             assert renderer_kind in ('webgl2', 'canvas'), f'unexpected renderer: {renderer_kind}'
 

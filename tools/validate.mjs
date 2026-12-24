@@ -243,7 +243,7 @@ from PIL import Image
 p = Image.open('docs/img/irises.jpg')
 w = 300; h = round(w * p.height / p.width)
 pa = np.asarray(p.resize((w, h)), dtype=np.uint8).reshape(-1, 3).tolist()
-ma = np.asarray(Image.open('docs/img/irises-mask.png').resize((w, h)), dtype=np.uint8).reshape(-1, 3).tolist()
+ma = np.asarray(Image.open('docs/img/irises-mask.webp').resize((w, h)), dtype=np.uint8).reshape(-1, 3).tolist()
 print(json.dumps([pa, ma]))`,
     ],
     { cwd: ROOT, maxBuffer: 50 * 1024 * 1024 },

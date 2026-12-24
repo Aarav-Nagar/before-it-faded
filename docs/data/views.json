@@ -2,13 +2,15 @@
  "irises": {
   "whole": {
    "image": "img/irises.jpg",
-   "mask": "img/irises-mask.png",
+   "small": "img/irises-small.jpg",
+   "mask": "img/irises-mask.webp",
    "width": 1600,
    "height": 1269
   },
   "close": {
    "image": "img/irises-close.jpg",
-   "mask": "img/irises-close-mask.png",
+   "small": "img/irises-close-small.jpg",
+   "mask": "img/irises-close-mask.webp",
    "width": 1500,
    "height": 1050
   },
@@ -17,13 +19,15 @@
  "roses": {
   "whole": {
    "image": "img/roses.jpg",
-   "mask": "img/roses-mask.png",
+   "small": "img/roses-small.jpg",
+   "mask": "img/roses-mask.webp",
    "width": 1267,
    "height": 1600
   },
   "close": {
    "image": "img/roses-close.jpg",
-   "mask": "img/roses-close-mask.png",
+   "small": "img/roses-close-small.jpg",
+   "mask": "img/roses-close-mask.webp",
    "width": 1083,
    "height": 1216
   },
@@ -38,13 +42,15 @@
  "mignon": {
   "whole": {
    "image": "img/mignon.jpg",
-   "mask": "img/mignon-mask.png",
+   "small": "img/mignon-small.jpg",
+   "mask": "img/mignon-mask.webp",
    "width": 1338,
    "height": 1700
   },
   "close": {
    "image": "img/mignon-close.jpg",
-   "mask": "img/mignon-close-mask.png",
+   "small": "img/mignon-close-small.jpg",
+   "mask": "img/mignon-close-mask.webp",
    "width": 1240,
    "height": 1062
   },

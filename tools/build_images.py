@@ -259,8 +259,12 @@ def mignon():
 
 def save(name, photo, layers):
     photo.save(IMG / f'{name}.jpg', quality=86, optimize=True, progressive=True)
-    to_mask(layers, photo.size).save(IMG / f'{name}-mask.png', optimize=True)
-    return {'image': f'img/{name}.jpg', 'mask': f'img/{name}-mask.png', 'width': photo.width, 'height': photo.height}
+    small = photo.copy()
+    small.thumbnail((480, 480))
+    small.save(IMG / f'{name}-small.jpg', quality=60, optimize=True, progressive=True)  # shown while the rest loads
+    # Lossless on purpose: the numbers in the mask are data, not a picture.
+    to_mask(layers, photo.size).save(IMG / f'{name}-mask.webp', lossless=True, quality=100, method=6, exact=True)
+    return {'image': f'img/{name}.jpg', 'small': f'img/{name}-small.jpg', 'mask': f'img/{name}-mask.webp', 'width': photo.width, 'height': photo.height}
 
 
 def main():
@@ -287,7 +291,7 @@ def main():
     sheet = []
     for name in ('irises', 'roses', 'mignon-close'):
         photo = arr(Image.open(IMG / f'{name}.jpg'))
-        mask = arr(Image.open(IMG / f'{name}-mask.png'))
+        mask = arr(Image.open(IMG / f'{name}-mask.webp'))
         shown = photo * .45
         shown += mask[..., :1] * np.array([1, 0, .8]) * .9 + mask[..., 1:2] * np.array([.1, .9, 0]) * .9
         im = Image.fromarray((np.clip(shown, 0, 1) * 255).astype(np.uint8))
