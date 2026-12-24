@@ -9,6 +9,11 @@ export const SOURCES = {
     url: 'https://doi.org/10.1186/s40494-017-0131-8',
     licence: 'CC BY 4.0',
   },
+  met: {
+    short: "The Met's page on Irises, quoting Van Gogh",
+    title: 'Vincent van Gogh, Irises, 58.187',
+    url: 'https://www.metmuseum.org/art/collection/search/436528',
+  },
   dekeyser: {
     short: 'De Keyser and others, Science Advances 8 (2022)',
     title: 'Reviving degraded colors of yellow flowers in 17th century still life paintings with macro- and microscale chemical imaging',
@@ -69,7 +74,7 @@ export const PAINTINGS = [
     link: 'https://www.metmuseum.org/art/collection/search/436528',
     source: 'centeno',
     summary: 'The flowers were more purple and the wall behind them was pink. A red dye in the paint has faded.',
-    assume: 'we make the whole wall pink. Lab tests found the red at the left edge, and a few faint pink strokes still show.',
+    assume: 'we make the whole wall one even pink. Van Gogh called the background pink, but lab tests found the red only at the left edge.',
     credit2: 'The Met showed its own recolouring in 2015, from colours measured in the paint. The paper does not list them, so the strengths here are ours to guess and yours to change.',
     close: 'Flowers',
     layers: [
@@ -88,10 +93,10 @@ export const PAINTINGS = [
         key: 'wall', name: 'Pink in the wall', pigment: 'eosin', kind: 'glaze', amount: 0.14,
         area: 'wall behind the flowers',
         changed: 'A pink background now looks almost white.',
-        know: 'A sample from the left edge shows a pink layer whose top has turned white. Both are one layer: the red at the top faded.',
+        know: 'The Met quotes Van Gogh describing “violet” flowers on a “pink background”. A sample from the left edge shows a pink layer whose top has turned white. Both are one layer: the red at the top faded.',
         sure: [
           ['measured', 'Which red: eosin, confirmed by two lab tests on a sample.'],
-          ['estimate', 'Where: we assume the whole pale wall. The bromine scan shows no clear signal there.'],
+          ['estimate', 'Where: we assume an even pink over the whole pale wall. The bromine scan shows no clear signal there.'],
           ['estimate', 'How strong it was: our choice of a pale pink.'],
         ],
       },
