@@ -9,17 +9,21 @@
 ## Try it
 
 1. Drag the line on *Irises*. The left side adds back a red dye that conservators found in the paint.
-2. Open the close-up and move the strength slider. Nobody measured the original strength, so this is the assumption to challenge.
+2. Open the close-up and move the strength slider. The published paper does not give the original strength, so this is our guess, and the one to challenge.
 3. Choose "Try your own light" and press "10 years". The left side hung in a dim gallery, the right side by a bright window. Then change a room, the paint or the ultraviolet filter.
-4. Open the Mignon still life. Its yellow broke down through a chemical reaction, so the app gives it no light clock.
+4. Open the Mignon still life. Its bright highlights broke down through a chemical reaction, so the app gives them no light clock. The yellow glaze in the shadows does fade with light.
 
 ## How it works
 
 Each pixel gets a smooth reflectance curve that matches its colour. Kubelka-Munk theory then adds the absorption of the missing dye, in areas located by published element maps where those exist. WebGL draws the result, with a plain canvas fallback. Light doses and sensitivities come from the Canadian Conservation Institute.
 
+## What is new here
+
+The Met's researchers measured colours in the surviving paint and showed their own digital recolouring of both Van Gogh paintings in 2015. This page lets anyone change the guesses, see which parts were measured, and test the paint under different light.
+
 ## How good is it?
 
-On 11 published madder swatches, a simple colour blend fit better than the pigment model: mean colour error 1.71 against 2.39. Leaving the colour alone scored 2.53. Those swatches are madder in acrylic, a different material from Van Gogh's eosin in oil. The research supports the direction of each change. The exact original colours are unknown.
+On 11 published madder swatches, a simple colour blend fit better than the pigment model: mean colour error 1.71 against 2.39. Leaving the colour alone scored 2.53. Adding the lost colour back, as the app does, scored 2.52, hardly better than doing nothing. Those swatches are madder in acrylic, a different material from Van Gogh's eosin in oil. The research supports the direction of each change. The exact original colours are unknown.
 
 ## Run the checks
 

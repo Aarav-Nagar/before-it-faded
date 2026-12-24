@@ -69,12 +69,13 @@ export const PAINTINGS = [
     link: 'https://www.metmuseum.org/art/collection/search/436528',
     source: 'centeno',
     summary: 'The flowers were more purple and the wall behind them was pink. A red dye in the paint has faded.',
-    assume: 'we make the whole wall pink. Lab tests found the red at the left edge only.',
+    assume: 'we make the whole wall pink. Lab tests found the red at the left edge, and a few faint pink strokes still show.',
+    credit2: 'The Met showed its own recolouring in 2015, from colours measured in the paint. The paper does not list them, so the strengths here are ours to guess and yours to change.',
     close: 'Flowers',
     layers: [
       {
         key: 'petals', name: 'Purple in the petals', pigment: 'eosin', kind: 'glaze', amount: 7,
-        area: 'petals',
+        area: 'petals', dye: 'red dye in the petals',
         changed: 'Purple paint now looks blue, because the red half of the mix has faded and the cobalt blue is left.',
         know: 'Paint samples show eosin red mixed with blue. Bromine is part of eosin and stays after the colour goes, and a scan of the whole painting maps it.',
         sure: [
@@ -110,29 +111,30 @@ export const PAINTINGS = [
     source: 'centeno',
     summary: 'These white roses were painted pink, on a pink table.',
     assume: 'which strokes were pink. The red was mapped in one area, and we guessed the rest.',
+    credit2: 'The Met showed its own recolouring in 2015. The strengths here are ours to guess and yours to change.',
     close: 'Mapped area',
     layers: [
       {
         key: 'blooms', name: 'Pink in the roses', pigment: 'eosin', kind: 'glaze', amount: 0.7,
-        area: 'roses',
+        area: 'roses', dye: 'red dye in the roses',
         changed: 'Pink roses now look white.',
         know: 'Samples show eosin mixed with white. An imaging scan found the red strokes left in one area, and books printed from 1928 to 1957 show redder flowers.',
         sure: [
           ['measured', 'Which red: found in paint samples.'],
-          ['measured', 'Where, in the close-up area: the published map of remaining red.'],
-          ['estimate', 'Where, everywhere else: our guess from the warmer, pinker strokes.'],
+          ['measured', 'Where, in the close-up: the published map of remaining red.'],
+          ['estimate', 'Fainter strokes there, and everywhere else: our guess from the warmer, pinker strokes.'],
           ['estimate', 'How strong it was: our choice.'],
         ],
       },
       {
-        key: 'table', name: 'Pink on the table', pigment: 'brazilwood', kind: 'glaze', amount: 0.4,
+        key: 'table', name: 'Dye on the table', pigment: 'brazilwood', kind: 'glaze', amount: 0.4,
         area: 'table',
         changed: 'A pink table now looks pale grey.',
         know: 'The edge hidden under the frame is still pink. Lab tests on it found brazilwood.',
         sure: [
           ['measured', 'Which red: brazilwood, by two lab tests.'],
           ['estimate', 'Where: we outlined the pale table by colour.'],
-          ['estimate', 'How strong it was: our choice.'],
+          ['estimate', 'Its shade and strength: our choice. It comes out more lilac than the pink the researchers describe.'],
         ],
       },
     ],
@@ -166,7 +168,7 @@ export const PAINTINGS = [
       },
       {
         key: 'shade', name: 'Yellow glaze in the shadows', pigment: 'yellowlake', kind: 'glaze', amount: 1.1,
-        area: 'shaded petals',
+        area: 'shaded petals', dye: 'yellow glaze in the shadows',
         changed: 'A see-through yellow used for shadows has faded, leaving its chalky base.',
         know: 'A scan maps calcium, the chalk the dye was fixed on. The dye itself is gone, so it cannot be tested.',
         sure: [
@@ -180,8 +182,8 @@ export const PAINTINGS = [
 ];
 
 export const LIGHTS = [
-  { lux: 50, name: 'Dim gallery', note: '50 lux' },
-  { lux: 200, name: 'Bright gallery', note: '200 lux' },
-  { lux: 500, name: 'Office', note: '500 lux' },
-  { lux: 5000, name: 'By a window', note: '5,000 lux' },
+  { lux: 50, name: 'Dim gallery', place: 'in a dim gallery', note: '50 lux' },
+  { lux: 200, name: 'Bright gallery', place: 'in a bright gallery', note: '200 lux' },
+  { lux: 500, name: 'Office', place: 'in an office', note: '500 lux' },
+  { lux: 5000, name: 'By a window', place: 'by a window', note: '5,000 lux' },
 ];

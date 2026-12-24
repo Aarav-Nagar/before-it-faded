@@ -1,11 +1,12 @@
 """Make a narrated 1080p walkthrough from the real app.
-Requires Python with Playwright, Chromium, imageio-ffmpeg, and Piper TTS.
+Requires Python with Playwright, Chromium, imageio-ffmpeg, Pillow, and Piper TTS.
 Set PIPER_PYTHON and PIPER_VOICE to a Piper interpreter and en_US-ljspeech-high.onnx.
 The output is a video, timed captions and a plain text transcript.
 """
-import functools, http.server, json, math, os, pathlib, socketserver, subprocess, sys
+import functools, http.server, json, math, os, pathlib, re, socketserver, subprocess, sys
 import tempfile, threading, wave
 import imageio_ffmpeg
+from PIL import Image
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -31,31 +32,31 @@ def serve():
 
 # Narration, short on-screen caption and app action.
 SCENES = [
-    ("Look at the wall behind Van Gogh's irises. Would you have guessed it was pink?",
-     "What colour was the wall behind Van Gogh’s Irises?", "start"),
+    ("Look at the wall behind Van Gogh's irises. Today it looks white. It used to be pink.",
+     "The wall behind Van Gogh’s Irises used to be pink.", "start"),
     ("Drag the line. The museum photograph is on the right. The left is one possible reconstruction.",
      "Drag to compare the estimate with the museum photograph.", "split"),
     ("Conservators found a red dye in the paint. Over time, it faded.",
      "Paint samples preserve evidence of a red dye called eosin.", "fade"),
-    ("A map of bromine helps locate that red in the petals. But nobody measured the original shade.",
+    ("A map of bromine helps locate that red in the petals. But the published paper does not say how strong it was.",
      "The scan helps locate a dye. Its original strength is uncertain.", "petals"),
-    ("Here is the assumption you can challenge. Change the strength and watch the petals shift.",
-     "Change the assumed strength and compare the colour swatches.", "strength"),
+    ("The Met's team made a recolouring of its own. Here, you can change the guess, and watch the petals shift.",
+     "The strength is our guess. You can change it.", "strength"),
     ("The pink wall has a different kind of evidence. A sample identifies the dye. The area is an estimate.",
      "A wall sample identifies the red. The extent of the pink is estimated.", "wall"),
     ("Now hang the new painting in two rooms. On the left, a dim gallery. On the right, a bright window.",
      "The same new painting in two rooms: 50 lux and 5,000 lux.", "gallery"),
     ("Move the years. By ten years, the model leaves most of the red in the gallery, and almost none by the window.",
      "Middle case after 10 years: 86% left in the dim gallery, under 1% by the window.", "window"),
-    ("Take away the ultraviolet filter, or paint the wall with a steadier red. Now the pink survives by the window.",
+    ("What if the wall had been painted with a steadier red? Then most of the pink survives, even by the window.",
      "A lightfast red keeps most of its colour. This is a what-if choice.", "pigment"),
-    ("In Roses, try removing just the red from the flowers. The pink on the table stays.",
+    ("In Roses, take the red dye out of the flowers. The colour on the table stays, because it is a different dye.",
      "Roses has separate controls for the flowers and the table.", "roses"),
     ("In this old Dutch still life, chemical changes hid highlights in a yellow rose.",
      "Abraham Mignon   •   Still Life with Flowers and a Watch", "rose"),
-    ("The yellow pigment broke down. Here, a simple light clock would give the wrong impression.",
+    ("The yellow pigment broke down chemically. So the app gives these highlights no light clock.",
      "The model assigns no fading clock to these degraded highlights.", "highlight"),
-    ("How good is the model? On eleven acrylic samples, a simple colour blend actually fit better.",
+    ("How good is the model? On eleven acrylic samples, a simple colour blend fit better. So we call this one possible reconstruction.",
      "Mean colour error was 1.71 for the blend and 2.39 for the pigment fade.", "validation"),
     ("We can show the direction of a change without pretending we know the exact colour of a lost brushstroke.",
      "The research supports a direction of change. You can test the estimate.", "return"),
@@ -76,18 +77,44 @@ def report(p, selector):
     }""", selector)
 
 
+# 'close' shows only the painting. Otherwise the whole page is filmed.
+VIEW = {'close': False}
+
+
+def set_value(p, selector, value):
+    p.locator(selector).evaluate("(el, v) => { el.value = v; el.dispatchEvent(new Event('input', {bubbles: true})); }", value)
+
+
+def picture(p, path):
+    if VIEW['close']:
+        box = p.locator('#frame').bounding_box()
+        high = box['height'] + 28
+        wide = max(high * 2, box['width'] + 28)
+        left = max(0, min(1440 - wide, box['x'] + box['width'] / 2 - wide / 2))
+        p.screenshot(path=path, animations='disabled', clip={'x': left, 'y': max(0, box['y'] - 14), 'width': wide, 'height': wide / 2})
+    else:
+        p.screenshot(path=path, animations='disabled')
+    with Image.open(path) as im:
+        im.convert('RGB').resize((1920, 960), Image.LANCZOS).save(path)
+
+
 def scene(p, key):
     if key == 'start':
         ready(p, 'irises')
-        p.locator('#split').fill('10')
+        VIEW['close'] = True
+        set_value(p, '#split', 0)
+        yield 50
+        yield from track(p, '#split', 0, 55, 34)
     elif key == 'split':
-        yield from track(p, '#split', 10, 83, 30)
-        yield from track(p, '#split', 83, 55, 14)
+        yield from track(p, '#split', 55, 88, 18)
+        yield from track(p, '#split', 88, 20, 26)
+        yield from track(p, '#split', 20, 55, 16)
     elif key == 'fade':
         yield from track(p, '#faded', 0, 100, 21)
         yield 7
         yield from track(p, '#faded', 100, 0, 21)
     elif key == 'petals':
+        VIEW['close'] = False
         p.locator('#closeUp').click()
         ready(p, 'irises-close')
         report(p, '#layers .layer')
@@ -113,22 +140,29 @@ def scene(p, key):
         yield 55
         p.locator('#on0').check()
     elif key == 'gallery':
+        VIEW['close'] = False
         p.locator('#modeLight').click()
         p.evaluate("window.scrollTo({top:0,behavior:'instant'})")
     elif key == 'window':
         yield from track(p, '#years', 0, 10, 10)
+        yield 70
+        VIEW['close'] = True
     elif key == 'pigment':
         report(p, '#layers .layer:nth-child(2)')
-        p.locator('#uv').uncheck()
-        yield 60
+        VIEW['close'] = False
+        yield 45
         p.locator('#pigment1').select_option('steadyRed')
+        yield 45
+        VIEW['close'] = True
     elif key == 'rose':
         p.locator('#modeHistory').click()
         p.locator('#paintings button').nth(2).click()
         ready(p, 'mignon-close')
         report(p, '#label')
+        VIEW['close'] = True
         yield from track(p, '#split', 55, 82, 16)
     elif key == 'highlight':
+        VIEW['close'] = False
         report(p, '#layers .layer')
         p.locator('#on0').uncheck()
         yield 42
@@ -140,7 +174,7 @@ def scene(p, key):
         p.locator('#paintings button').first.click()
         ready(p, 'irises')
         p.evaluate("window.scrollTo({top:0,behavior:'instant'})")
-        report(p, '#label')
+        VIEW['close'] = True
         yield from track(p, '#split', 50, 12, 17)
         yield from track(p, '#split', 12, 64, 22)
     elif key == 'finish':
@@ -179,9 +213,9 @@ def stamp(sec: float) -> str:
 
 def prepare_sound(tmp):
     spoken = synth_audio(tmp)
-    lengths, captions, t = [], [], 0
+    lengths, captions, words, t = [], [], [], 0
     with wave.open(str(tmp / 'track.wav'), 'wb') as out:
-        for i, (_, label, _) in enumerate(SCENES):
+        for i, (said, label, _) in enumerate(SCENES):
             with wave.open(spoken[i]['file'], 'rb') as line:
                 sr = line.getframerate()
                 assert line.getsampwidth() == 2 and line.getnchannels() == 1
@@ -193,8 +227,15 @@ def prepare_sound(tmp):
                 out.writeframes(b'\0\0' * before + line.readframes(line.getnframes()) + b'\0\0' * after)
                 lengths.append(n)
                 captions.append(f'{i+1}\n{stamp(t)} --> {stamp(t+n/FPS-.04)}\n{label}\n')
+                # The captions file holds the spoken words, a sentence at a time.
+                parts = re.findall(r'[^.?!]+[.?!]+', said)
+                at, each = t + 0.16, spoken[i]['seconds'] / len(said)
+                for part in parts:
+                    words.append(f'{len(words)+1}\n{stamp(at)} --> {stamp(at + len(part)*each)}\n{part.strip()}\n')
+                    at += len(part) * each
                 t += n / FPS
     (tmp / 'labels.srt').write_text('\n'.join(captions), encoding='utf-8')
+    (tmp / 'spoken.srt').write_text('\n'.join(words), encoding='utf-8')
     return lengths
 
 
@@ -220,7 +261,7 @@ def capture(tmp, lengths):
         with sync_playwright() as p:
             exe = pathlib.Path(os.environ.get('LOCALAPPDATA', '')) / 'ms-playwright/chromium-1255/chrome-win64/chrome.exe'
             browser = p.chromium.launch(executable_path=str(exe) if exe.exists() else None, args=['--enable-unsafe-swiftshader'])
-            page = browser.new_page(viewport={'width': 1440, 'height': 720}, device_scale_factor=4/3, reduced_motion='reduce')
+            page = browser.new_page(viewport={'width': 1440, 'height': 720}, device_scale_factor=2, reduced_motion='reduce')
             errors = []
             page.on('pageerror', lambda e: errors.append(str(e)))
             page.goto(url, wait_until='networkidle', timeout=90000)
@@ -230,7 +271,7 @@ def capture(tmp, lengths):
                 remaining = n
                 for hold in scene(page, key):
                     name = f'view-{len(frames):04}.png'
-                    page.screenshot(path=str(tmp / name), animations='disabled', timeout=60000)
+                    picture(page, str(tmp / name))
                     frames.append([name, hold])
                     remaining -= hold
                 assert remaining >= 0, f'{key} exceeds narration by {-remaining/FPS:.2f}s'
@@ -262,7 +303,7 @@ def main():
                         '-c:v', 'libx264', '-crf', '16', '-preset', 'veryfast', '-threads', '5', '-c:a', 'aac',
                         '-b:a', '160k', '-movflags', '+faststart', '-t', f'{sum(lengths)/FPS:.3f}',
                         str(HERE / 'demo.mp4')], cwd=tmp, check=True)
-        (HERE / 'captions.srt').write_bytes((tmp / 'labels.srt').read_bytes())
+        (HERE / 'captions.srt').write_bytes((tmp / 'spoken.srt').read_bytes())
         (HERE / 'transcript.txt').write_text('\n\n'.join(s[0] for s in SCENES)+'\n', encoding='utf-8')
         print(f'Created {HERE / "demo.mp4"} ({sum(lengths)/FPS:.2f} seconds).')
 

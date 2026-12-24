@@ -1,59 +1,131 @@
 1
-00:00:00,000 --> 00:00:05,080
-What colour was the wall behind Van Gogh’s Irises?
+00:00:00,160 --> 00:00:02,836
+Look at the wall behind Van Gogh's irises.
 
 2
-00:00:05,120 --> 00:00:11,760
-Drag to compare the estimate with the museum photograph.
+00:00:02,836 --> 00:00:04,238
+Today it looks white.
 
 3
-00:00:11,800 --> 00:00:16,600
-Paint samples preserve evidence of a red dye called eosin.
+00:00:04,238 --> 00:00:05,512
+It used to be pink.
 
 4
-00:00:16,640 --> 00:00:23,560
-The scan helps locate a dye. Its original strength is uncertain.
+00:00:06,120 --> 00:00:06,985
+Drag the line.
 
 5
-00:00:23,600 --> 00:00:29,120
-Change the assumed strength and compare the colour swatches.
+00:00:06,985 --> 00:00:09,393
+The museum photograph is on the right.
 
 6
-00:00:29,160 --> 00:00:35,840
-A wall sample identifies the red. The extent of the pink is estimated.
+00:00:09,393 --> 00:00:11,925
+The left is one possible reconstruction.
 
 7
-00:00:35,880 --> 00:00:42,640
-The same new painting in two rooms: 50 lux and 5,000 lux.
+00:00:12,560 --> 00:00:15,354
+Conservators found a red dye in the paint.
 
 8
-00:00:42,680 --> 00:00:49,960
-Middle case after 10 years: 86% left in the dim gallery, under 1% by the window.
+00:00:15,354 --> 00:00:16,751
+Over time, it faded.
 
 9
-00:00:50,000 --> 00:00:57,640
-A lightfast red keeps most of its colour. This is a what-if choice.
+00:00:17,360 --> 00:00:20,583
+A map of bromine helps locate that red in the petals.
 
 10
-00:00:57,680 --> 00:01:03,440
-Roses has separate controls for the flowers and the table.
+00:00:20,583 --> 00:00:23,989
+But the published paper does not say how strong it was.
 
 11
-00:01:03,480 --> 00:01:09,360
-Abraham Mignon   •   Still Life with Flowers and a Watch
+00:00:24,600 --> 00:00:27,138
+The Met's team made a recolouring of its own.
 
 12
-00:01:09,400 --> 00:01:15,000
-The model assigns no fading clock to these degraded highlights.
+00:00:27,138 --> 00:00:30,521
+Here, you can change the guess, and watch the petals shift.
 
 13
-00:01:15,040 --> 00:01:21,680
-Mean colour error was 1.71 for the blend and 2.39 for the pigment fade.
+00:00:31,160 --> 00:00:34,018
+The pink wall has a different kind of evidence.
 
 14
-00:01:21,720 --> 00:01:28,000
-The research supports a direction of change. You can test the estimate.
+00:00:34,018 --> 00:00:35,781
+A sample identifies the dye.
 
 15
-00:01:28,040 --> 00:01:35,120
-Before It Faded   •   Aarav Nagar   •   AI-assisted build and synthetic voice
+00:00:35,781 --> 00:00:37,302
+The area is an estimate.
+
+16
+00:00:37,920 --> 00:00:40,387
+Now hang the new painting in two rooms.
+
+17
+00:00:40,387 --> 00:00:42,159
+On the left, a dim gallery.
+
+18
+00:00:42,159 --> 00:00:44,120
+On the right, a bright window.
+
+19
+00:00:44,720 --> 00:00:45,627
+Move the years.
+
+20
+00:00:45,627 --> 00:00:51,314
+By ten years, the model leaves most of the red in the gallery, and almost none by the window.
+
+21
+00:00:51,920 --> 00:00:54,895
+What if the wall had been painted with a steadier red?
+
+22
+00:00:54,895 --> 00:00:57,760
+Then most of the pink survives, even by the window.
+
+23
+00:00:58,360 --> 00:01:01,357
+In Roses, take the red dye out of the flowers.
+
+24
+00:01:01,357 --> 00:01:05,396
+The colour on the table stays, because it is a different dye.
+
+25
+00:01:06,000 --> 00:01:11,561
+In this old Dutch still life, chemical changes hid highlights in a yellow rose.
+
+26
+00:01:12,200 --> 00:01:14,439
+The yellow pigment broke down chemically.
+
+27
+00:01:14,439 --> 00:01:17,169
+So the app gives these highlights no light clock.
+
+28
+00:01:17,800 --> 00:01:19,209
+How good is the model?
+
+29
+00:01:19,209 --> 00:01:23,115
+On eleven acrylic samples, a simple colour blend fit better.
+
+30
+00:01:23,115 --> 00:01:25,997
+So we call this one possible reconstruction.
+
+31
+00:01:26,600 --> 00:01:32,138
+We can show the direction of a change without pretending we know the exact colour of a lost brushstroke.
+
+32
+00:01:32,760 --> 00:01:33,716
+Before It Faded.
+
+33
+00:01:33,716 --> 00:01:38,495
+Explore all three paintings, the sources, and the test results in your browser.

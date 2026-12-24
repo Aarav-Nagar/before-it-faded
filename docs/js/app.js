@@ -157,7 +157,7 @@ function renderLabel() {
     el('h2', {}, el('cite', { textContent: p.title }), `, ${p.date}`),
     el('p', { className: 'lede', textContent: p.summary }),
     el('p', { className: 'assume' }, el('b', { textContent: 'Our biggest assumption: ' }), p.assume),
-    el('p', { className: 'found' }, 'Research: ', link(p.source)),
+    el('p', { className: 'found' }, 'Research: ', link(p.source), p.credit2 ? `. ${p.credit2}` : ''),
     el('details', {}, el('summary', { textContent: 'About the painting' }), el('dl', { className: 'record' },
       ...[['Medium', p.medium], ['Museum', p.museum], ['Accession no.', p.accession], ['Credit', p.credit], ['Image', p.licence]]
         .flatMap(([k, v]) => [el('dt', { textContent: k }), el('dd', { textContent: v })]),
@@ -209,7 +209,7 @@ function renderResults() {
     const share2 = s.on ? fraction(layer, state.case, state.otherLux || state.lux) : 0;
     $(`pair${i}`).replaceChildren(...(twoLights()
       ? [chip(start, 'New'), chip(now, lightName(state.lux)), chip(colourAt(i, share2), lightName(state.otherLux))]
-      : [chip(start, 'Before (estimate)'), chip(now, 'On screen'), chip(today, 'Today')]));
+      : [chip(start, 'Before (estimate)'), ...(state.faded > 0 && state.faded < 1 ? [chip(now, 'On screen')] : []), chip(today, 'Today')]));
     let note = '';
     if (state.mode === 'light') {
       if (layer.kind === 'paint') {
@@ -229,7 +229,19 @@ function renderResults() {
   clearTimeout(renderResults.timer);
   renderResults.timer = setTimeout(() => ($('status').textContent = message), 250);
   $('canvas').setAttribute('aria-label', `${painting().title} by ${painting().artist}. Left of the line: ${message} Right of the line: ${twoLights() ? `the same painting at ${state.otherLux} lux` : 'the museum photo'}.`);
+  renderVerdict();
   renderSurvival();
+}
+
+// The answer in one sentence, for the first dye in this painting.
+function renderVerdict() {
+  const layer = painting().layers.find((l) => l.kind === 'glaze');
+  const left = (lux) => `${percent(fraction(layer, state.case, lux)).replace(/^(?=\d)/, 'about ')} left ${LIGHTS.find((l) => l.lux === lux).place}`;
+  const lead = { low: 'In the worst case, after', mid: 'After', high: 'In the best case, after' }[state.case];
+  const chemical = painting().layers.some((l) => l.kind === 'paint') ? ' The bright highlights broke down chemically, so light does not change them here.' : '';
+  $('verdict').textContent = state.mode !== 'light' ? '' : state.years === 0
+    ? `Where would you hang it? Pick two rooms, then add years.${chemical}`
+    : `${lead} ${plainYears()}, the ${layer.dye}: ${left(state.lux)}${twoLights() ? `, ${left(state.otherLux)}` : ''}.${chemical}`;
 }
 
 function renderSurvival() {
