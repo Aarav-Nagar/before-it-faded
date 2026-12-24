@@ -74,7 +74,7 @@ export const PAINTINGS = [
     link: 'https://www.metmuseum.org/art/collection/search/436528',
     source: 'centeno',
     summary: 'The flowers were more purple and the wall behind them was pink. A red dye in the paint has faded.',
-    assume: 'we make the whole wall one even pink. Van Gogh called the background pink, but lab tests found the red only at the left edge.',
+    assume: 'we make the whole wall one even pink. Van Gogh called the background pink, but the lab-tested sample comes from the left edge.',
     credit2: 'The Met showed its own recolouring in 2015, from colours measured in the paint. The paper does not list them, so the strengths here are ours to guess and yours to change.',
     close: 'Flowers',
     layers: [
