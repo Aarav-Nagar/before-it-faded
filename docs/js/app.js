@@ -248,6 +248,22 @@ function renderSurvival() {
   $('survival').hidden = state.mode !== 'light';
   if (state.mode !== 'light') return;
   const sides = [state.lux, ...(twoLights() ? [state.otherLux] : [])];
+  // Same exposure in the brighter room, assuming dark storage between displays.
+  const bright = Math.max(...sides), dim = Math.min(...sides);
+  const hours = 3000 * dim / bright;
+  const display = hours >= 1 ? Math.round(hours) + ' hours' : (hours * 60).toFixed(1) + ' minutes';
+  const budget = $('rotation');
+  budget.replaceChildren();
+  if (bright === dim) budget.textContent = 'Choose two different light levels to compare annual light budgets.';
+  else {
+    for (const [lux, time] of [[bright,display],[dim,'3,000 hours']]) {
+      const rule = el('span', {});
+      rule.style.cssText = 'display:block;height:7px;background:#af5a4b;margin:4px 0 10px';
+      budget.append(el('strong', {textContent: time + ' at ' + lux.toLocaleString('en-US') + ' lux'}),rule);
+    }
+    budget.append('Equal annual dose of ' + (3000 * dim).toLocaleString('en-US') +
+      ' lux-hours with the same filter and dark storage between displays. Paint can still fade. Equal dose does not guarantee equal damage.');
+  }
   $('survivalIntro').textContent = state.years === 0 ? 'Five paints in the same pale tint, all new. Move the years slider to see which survive.' : `The same pale tint of five paints after ${plainYears()}, ultraviolet ${state.uv ? 'filtered out' : 'present'}. First box: new paint. Then: ${sides.map((lux) => `${lightName(lux).toLowerCase()} (${LIGHTS.find((l) => l.lux === lux).note})`).join(', ')}.`;
   $('swatches').replaceChildren(...['eosin', 'brazilwood', 'yellowlake', 'madder', 'steadyRed'].map((key) => {
     const p = PIGMENTS[key];
