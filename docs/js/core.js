@@ -297,3 +297,10 @@ export function colourName(rgb) {
   else hue = L > 62 ? 'pink' : 'reddish purple';
   return light + tint + hue;
 }
+
+// Compare a visiting gallery's loan request against a year in the dimmer room.
+export function loanPlan(dim, bright, days, opening) {
+  const budget = dim * HOURS_PER_YEAR, requested = days * opening * bright;
+  const maxDays = Math.floor(budget / (opening * bright));
+  return { budget, requested, maxDays, maxLux: Math.floor(budget / (days * opening)) };
+}

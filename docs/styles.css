@@ -229,3 +229,13 @@ legend { padding: 0; font-size: 13px; font-weight: 600; }
 }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 @media (forced-colors: active) { .chip, canvas { forced-color-adjust: none; } }
+
+#rotation { border-left: 3px solid #b66049; padding-left: 1em; }
+.exposure { display: block; height: 8px; background: linear-gradient(to right, #984735 var(--share), var(--paper) var(--share)); margin: 4px 0 10px; }
+#goLoan { margin: 0 0 12px; }
+@media (max-width: 900px) { #loan { scroll-margin-top: min(44vh, 65vw); } }
+#loan { min-width: 0; padding: 14px; border: 1px solid var(--ink); margin: 0 0 18px; }
+#loan legend { font: 400 18px var(--serif); padding: 0 6px; }
+#loan output { font: 14px var(--mono); }
+#loan .hint { margin-bottom: 0; }
+#plan { font-variant-numeric: tabular-nums; margin: 8px 0; }

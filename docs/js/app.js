@@ -19,7 +19,7 @@ const state = {
   lux: 50, // left of the line
   otherLux: 5000, // right of the line; 0 = the museum photo
   uv: true,
-  years: 0,
+  years: 50,
   case: 'mid',
   layers: {}, // per painting and layer: on, strength factor, pigment
 };
@@ -244,13 +244,36 @@ function renderVerdict() {
     : `${lead} ${plainYears()}, the ${layer.dye}: ${left(state.lux)}${twoLights() ? `, ${left(state.otherLux)}` : ''}.${chemical}`;
 }
 
+function renderLoan() {
+  const dim = Math.min(state.lux, state.otherLux), bright = Math.max(state.lux, state.otherLux);
+  const days = $('days').valueAsNumber, hours = $('opening').valueAsNumber;
+  const { budget, requested, maxDays, maxLux } = core.loanPlan(dim, bright, days, hours);
+  const num = n => n.toLocaleString('en-US');
+  $('daysText').textContent = days + (days === 1 ? ' day' : ' days');
+  $('openingText').textContent = hours + (hours === 1 ? ' hour' : ' hours');
+  const over = requested > budget;
+  $('plan').textContent = 'At ' + num(bright) + ' lux, your loan uses ' + num(requested) +
+    ' lux-hours. ' + (over ? num(requested - budget) + ' over budget. Keep the dates by dimming to ' +
+    num(maxLux) + ' lux or less.' : num(budget - requested) + ' lux-hours left in the annual budget.');
+  $('fitLoan').hidden = !over;
+  $('fitLoan').textContent = 'Shorten to ' + maxDays + (maxDays === 1 ? ' day' : ' days');
+  $('fitLoan').onclick = () => {
+    $('days').value = maxDays;
+    $('days').focus();
+    renderLoan();
+  };
+}
+
 function renderSurvival() {
   $('survival').hidden = state.mode !== 'light';
   if (state.mode !== 'light') return;
   const sides = [state.lux, ...(twoLights() ? [state.otherLux] : [])];
   // Same exposure in the brighter room, assuming dark storage between displays.
   const bright = Math.max(...sides), dim = Math.min(...sides);
-  const hours = 3000 * dim / bright;
+  const hours = core.HOURS_PER_YEAR * dim / bright;
+  $('loan').hidden = bright === dim;
+  $('goLoan').hidden = bright === dim;
+  if (bright !== dim) renderLoan();
   const display = hours >= 1 ? Math.round(hours) + ' hours' : (hours * 60).toFixed(1) + ' minutes';
   const budget = $('rotation');
   budget.replaceChildren();
@@ -258,7 +281,8 @@ function renderSurvival() {
   else {
     for (const [lux, time] of [[bright,display],[dim,'3,000 hours']]) {
       const rule = el('span', {});
-      rule.style.cssText = 'display:block;height:7px;background:#af5a4b;margin:4px 0 10px';
+      rule.className = 'exposure';
+      rule.style.setProperty('--share', (100 * dim / lux) + '%');
       budget.append(el('strong', {textContent: time + ' at ' + lux.toLocaleString('en-US') + ' lux'}),rule);
     }
     budget.append('Equal annual dose of ' + (3000 * dim).toLocaleString('en-US') +
@@ -376,6 +400,12 @@ function wire() {
   }));
   $('modeHistory').onclick = () => setMode('history');
   $('modeLight').onclick = () => setMode('light');
+  $('modeLight').disabled = false;
+  $('goLoan').onclick = () => {
+    $('days').focus({ preventScroll: true });
+    $('loan').scrollIntoView({ block: 'center' });
+  };
+  $('days').oninput = $('opening').oninput = renderLoan;
   $('faded').oninput = (e) => { state.faded = e.target.value / 100; update(); };
   $('split').oninput = (e) => { state.split = e.target.value / 100; draw(); };
   // Any touch of the page stops the opening sweep.

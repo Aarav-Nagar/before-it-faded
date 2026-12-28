@@ -156,3 +156,13 @@ test('data assets and validation output are complete and consistent', () => {
   assert.equal(val.irisesDirectionalCheck.wall.fractionInExpectedDirection, 1);
   assert.ok(typeof val.summary === 'string' && val.summary.length > 80);
 });
+
+test('a loan fits the dim room budget for whole days only', () => {
+  assert.deepEqual(core.loanPlan(50, 5000, 30, 8), { budget: 150000, requested: 1200000, maxDays: 3, maxLux: 625 });
+  for (const bright of [200, 500, 5000]) for (const hours of [1, 8, 24]) {
+    const { maxDays, budget } = core.loanPlan(50, bright, 365, hours);
+    assert.ok(maxDays >= 1);
+    assert.ok(core.loanPlan(50, bright, maxDays, hours).requested <= budget);
+    assert.ok(core.loanPlan(50, bright, maxDays + 1, hours).requested > budget);
+  }
+});

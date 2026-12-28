@@ -38,7 +38,7 @@
     <div class="controls">
       <div class="tabs" role="group" aria-label="What to show">
         <button id="modeHistory" aria-pressed="true">What happened</button>
-        <button id="modeLight" aria-pressed="false">Try your own light</button>
+        <button id="modeLight" disabled aria-pressed="false">Try your own light</button>
       </div>
 
       <div id="historyControls">
@@ -51,6 +51,7 @@
 
       <div id="lightControls" hidden>
         <p class="verdict" id="verdict"></p>
+        <button type="button" id="goLoan">Plan a gallery loan</button>
         <fieldset>
           <legend>Two rooms, each lit 3,000 hours a year</legend>
           <div class="rooms">
@@ -89,7 +90,17 @@
     <div id="layers"></div>
     <section id="survival" hidden aria-labelledby="survivalTitle">
       <h2 id="survivalTitle">What survives under your light</h2>
-      <p id="rotation" style="border-left:3px solid #b66049;padding-left:1em"></p>
+      <p id="rotation"></p>
+      <fieldset id="loan" hidden>
+        <legend>Plan a gallery loan</legend>
+        <label for="days">Exhibition length · <output id="daysText" for="days"></output></label>
+        <input id="days" type="range" min="1" max="365" value="30">
+        <label for="opening">Lights on each day · <output id="openingText" for="opening"></output></label>
+        <input id="opening" type="range" min="1" max="24" value="8">
+        <p id="plan" role="status"></p>
+        <button type="button" id="fitLoan">Fit the light budget</button>
+        <p class="hint">The budget matches 3,000 hours in the dimmer room, with dark storage for the rest of the year. It is a comparison, not a safe exposure limit. It does not change the painting above.</p>
+      </fieldset>
       <p id="survivalIntro"></p>
       <ul id="swatches"></ul>
     </section>
