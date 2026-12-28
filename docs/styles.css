@@ -239,3 +239,6 @@ legend { padding: 0; font-size: 13px; font-weight: 600; }
 #loan output { font: 14px var(--mono); }
 #loan .hint { margin-bottom: 0; }
 #plan { font-variant-numeric: tabular-nums; margin: 8px 0; }
+
+#priorDose { box-sizing: border-box; display: block; width: 100%; padding: 8px; background: transparent; border: 1px solid var(--ink); }
+#loan #doseExample { margin: 6px 0 16px; }

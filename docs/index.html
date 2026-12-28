@@ -93,6 +93,9 @@
       <p id="rotation"></p>
       <fieldset id="loan" hidden>
         <legend>Plan a gallery loan</legend>
+        <label for="priorDose">Light already received this year (lux-hours)</label>
+        <input id="priorDose" type="number" min="0" max="1000000000" step="1" required value="0" inputmode="numeric" aria-describedby="doseExample">
+        <p class="hint" id="doseExample">Include earlier loans. For example, 200 lux × 400 hours uses 80,000 lux-hours. Enter 0 only for a fresh start.</p>
         <label for="days">Exhibition length · <output id="daysText" for="days"></output></label>
         <input id="days" type="range" min="1" max="365" value="30">
         <label for="opening">Lights on each day · <output id="openingText" for="opening"></output></label>

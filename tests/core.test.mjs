@@ -166,3 +166,14 @@ test('a loan fits the dim room budget for whole days only', () => {
     assert.ok(core.loanPlan(50, bright, maxDays + 1, hours).requested > budget);
   }
 });
+
+test('prior loans reduce the available dose and can rule out every full day', () => {
+  assert.deepEqual(core.loanPlan(50, 5000, 30, 8, 80000),
+    { budget: 70000, requested: 1200000, maxDays: 1, maxLux: 291 });
+  for (const prior of [150000, 150001]) {
+    assert.deepEqual(core.loanPlan(50, 5000, 1, 8, prior),
+      { budget: 0, requested: 40000, maxDays: 0, maxLux: 0 });
+  }
+  assert.equal(core.loanPlan(50, 5000, 1, 8, 110001).maxDays, 0);
+  assert.equal(core.loanPlan(50, 5000, 1, 8, 110000).maxDays, 1);
+});

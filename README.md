@@ -4,7 +4,7 @@
 
 [**Open the site**](https://aarav-nagar.github.io/before-it-faded/) · [How it works](METHOD.md) · [How well it works](VALIDATION.md)
 
-Choose **Try your own light** and then **Plan a gallery loan**. At 5,000 lux a 30-day show with eight hours of light a day uses eight times the exposure of a year at 50 lux for 3,000 hours. Try cutting the run or dimming the room. This is a comparison, not a conservation limit.
+Choose **Try your own light** and then **Plan a gallery loan**. At 5,000 lux a 30-day show with eight hours of light a day uses eight times the exposure of a year at 50 lux for 3,000 hours. Enter 80,000 lux-hours for a previous loan. Now only one full day fits. Compare a shorter run with dimming the room or limiting daily light. This is a comparison, not a conservation limit.
 
 ![Irises: a pink reconstruction on the left, the museum photo today on the right](docs/screenshot.png)
 

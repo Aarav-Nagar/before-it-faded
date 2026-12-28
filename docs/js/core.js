@@ -299,8 +299,9 @@ export function colourName(rgb) {
 }
 
 // Compare a visiting gallery's loan request against a year in the dimmer room.
-export function loanPlan(dim, bright, days, opening) {
-  const budget = dim * HOURS_PER_YEAR, requested = days * opening * bright;
+export function loanPlan(dim, bright, days, opening, priorDose = 0) {
+  const budget = Math.max(0, dim * HOURS_PER_YEAR - priorDose);
+  const requested = days * opening * bright;
   const maxDays = Math.floor(budget / (opening * bright));
   return { budget, requested, maxDays, maxLux: Math.floor(budget / (days * opening)) };
 }
