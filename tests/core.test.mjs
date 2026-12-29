@@ -152,9 +152,17 @@ test('data assets and validation output are complete and consistent', () => {
   assert.equal(val.dataset.swatches, 11);
   assert.equal(val.directTruVueVsUncovered.n, 11);
   assert.equal(val.recoveredCoveredVsUncovered.n, 11);
+  assert.equal(val.loocvTruVueVsUncovered.n, 11);
+  assert.ok(val.loocvTruVueVsUncovered.summary.kmMatrix.mean < val.loocvTruVueVsUncovered.summary.noChange.mean);
   assert.equal(val.irisesDirectionalCheck.petals.fractionInExpectedDirection, 1);
   assert.equal(val.irisesDirectionalCheck.wall.fractionInExpectedDirection, 1);
   assert.ok(typeof val.summary === 'string' && val.summary.length > 80);
+
+  const kmLut = core.buildLut(spectra, { kind: 'glaze', colorant: 'eosin' }, 0.9);
+  const blendLut = core.buildLut(spectra, { kind: 'blend', baseKind: 'glaze', colorant: 'eosin' }, 0.9);
+  const sample = [0.22, 0.35, 0.68];
+  assert.deepEqual(core.sampleLut(blendLut, sample, 0), sample);
+  assert.ok(core.deltaE(core.rgbToLab(core.sampleLut(kmLut, sample, 1)), core.rgbToLab(core.sampleLut(blendLut, sample, 1))) > 3);
 });
 
 test('a loan fits the dim room budget for whole days only', () => {

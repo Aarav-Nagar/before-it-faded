@@ -14,6 +14,7 @@ const state = {
   painting: 0,
   close: false,
   mode: 'history',
+  model: 'glaze', // 'glaze' (Kubelka-Munk) or 'blend' (simple sRGB mix comparison)
   faded: 0, // 0 = largest hypothesized colour change, 1 = museum photo
   split: 0.5,
   lux: 50, // left of the line
@@ -62,10 +63,11 @@ const twoLights = () => state.mode === 'light' && state.otherLux > 0;
 const lightName = (lux) => LIGHTS.find((l) => l.lux === lux).name;
 
 const lutCache = new Map();
-function lutFor(layer) {
+function lutFor(layer, modelOverride = null) {
   const amount = layer.amount * settings(layer).factor;
-  const spec = { kind: layer.kind, colorant: colorantOf(layer) };
-  const key = `${spec.colorant}:${amount.toFixed(3)}`;
+  const activeModel = modelOverride ?? (state.mode === 'history' ? state.model : 'glaze');
+  const spec = { kind: activeModel === 'blend' ? 'blend' : layer.kind, baseKind: layer.kind, colorant: colorantOf(layer) };
+  const key = `${spec.kind}:${spec.baseKind}:${spec.colorant}:${amount.toFixed(3)}`;
   if (!lutCache.has(key)) lutCache.set(key, core.buildLut(spectra, spec, amount));
   return lutCache.get(key);
 }
@@ -130,10 +132,10 @@ function typicalColour(index) {
   return typical.get(key);
 }
 
-const colourAt = (index, share) => {
+const colourAt = (index, share, modelOverride = null) => {
   const layer = painting().layers[index];
   const t = typicalColour(index);
-  return core.sampleLut(lutFor(layer), t.today, t.weight * share);
+  return core.sampleLut(lutFor(layer, modelOverride), t.today, t.weight * share);
 };
 const css = (rgb) => `rgb(${rgb.map((v) => Math.round(v * 255)).join(' ')})`;
 const chip = (rgb, caption) => {
@@ -223,8 +225,18 @@ function renderResults() {
     spoken.push(`${layer.area}: ${core.colourName(now)}${state.mode === 'history' ? `, today ${core.colourName(today)}` : ''}`);
   });
   const lead = state.mode === 'history'
-    ? `Colour preview with ${Math.round((1 - state.faded) * 100)} percent of the simulated addition applied.`
+    ? `Colour preview with ${Math.round((1 - state.faded) * 100)} percent of the ${state.model === 'blend' ? 'simple sRGB mix' : 'simulated addition'} applied.`
     : `After ${plainYears()} at ${state.lux} lux.`;
+  if (state.mode === 'history') {
+    const first = painting().layers[0], s0 = settings(first), share0 = s0.on ? fraction(first) : 0;
+    const today0 = typicalColour(0).today, km0 = colourAt(0, share0, 'glaze'), bl0 = colourAt(0, share0, 'blend');
+    const deKm = core.deltaE(core.rgbToLab(today0), core.rgbToLab(km0));
+    const deBl = core.deltaE(core.rgbToLab(today0), core.rgbToLab(bl0));
+    const deGap = core.deltaE(core.rgbToLab(km0), core.rgbToLab(bl0));
+    $('modelDiff').textContent = `On ${first.area.toLowerCase()}: Kubelka-Munk shifts ${deKm.toFixed(1)} ΔE vs today; simple sRGB mix shifts ${deBl.toFixed(1)} ΔE (models disagree by ${deGap.toFixed(1)} ΔE).`;
+  } else {
+    $('modelDiff').textContent = '';
+  }
   const message = `${lead} ${spoken.join('. ')}.`;
   clearTimeout(renderResults.timer);
   renderResults.timer = setTimeout(() => ($('status').textContent = message), 250);
@@ -428,6 +440,7 @@ function wire() {
   };
   $('priorDose').oninput = $('days').oninput = $('opening').oninput = renderLoan;
   $('faded').oninput = (e) => { state.faded = e.target.value / 100; update(); };
+  $('modelMode').onchange = (e) => { state.model = e.target.value; update(); };
   $('split').oninput = (e) => { state.split = e.target.value / 100; draw(); };
   // Any touch of the page stops the opening sweep.
   for (const type of ['pointerdown', 'keydown', 'input']) document.addEventListener(type, () => { sweep.stopped = true; }, { capture: true });

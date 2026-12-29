@@ -115,6 +115,9 @@ figcaption { padding: 7px 20px; border-bottom: 1.5px solid var(--line); backgrou
 .ends { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; }
 .ends output { font-family: var(--mono); font-weight: 600; }
 .hint { margin: 2px 0 0; font-size: 12px; color: var(--soft); }
+.model-row { margin-top: 8px; }
+.model-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13px; font-weight: 600; width: 100%; }
+.model-pick select { flex: 1 1 180px; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
 .view { flex-direction: column; align-items: stretch; width: 210px; }
 .view input { display: block; min-width: 0; }

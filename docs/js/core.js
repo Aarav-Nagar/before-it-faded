@@ -241,8 +241,14 @@ export const LEVELS = 9; // strength steps from none to full
 // Returns Float32Array of (new colour - old colour), GRID x GRID x (GRID*LEVELS) x 4.
 export function buildLut(spectra, layer, amount, out = new Float32Array(GRID ** 3 * LEVELS * 4)) {
   const nodes = GRID ** 3;
-  const k = layer.kind === 'glaze' ? curve[layer.colorant]() : null;
-  const paint = layer.kind === 'paint' ? curve[layer.colorant]().map(ks) : null;
+  const isBlend = layer.kind === 'blend';
+  const physKind = isBlend ? (layer.baseKind ?? 'glaze') : layer.kind;
+  const k = physKind === 'glaze' ? curve[layer.colorant]() : null;
+  const paint = physKind === 'paint' ? curve[layer.colorant]().map(ks) : null;
+  const paper = new Array(N).fill(0.85);
+  const dyeRgb = isBlend
+    ? spectrumToRgb(k ? addGlaze(paper, k, amount) : curve[layer.colorant]())
+    : null;
   const base = new Float32Array(nodes * 3);
   const mixed = new Float32Array(N);
   const x = new Float32Array(N);
@@ -251,11 +257,17 @@ export function buildLut(spectra, layer, amount, out = new Float32Array(GRID ** 
     for (let i = 0; i < N; i++) x[i] = ks(spectra[n * N + i]);
     for (let level = 1; level < LEVELS; level++) {
       const s = (level / (LEVELS - 1)) * amount;
-      for (let i = 0; i < N; i++) {
-        const q = k ? x[i] + s * k[i] : mixKs(x[i], paint[i], s);
-        mixed[i] = reflectance(q);
+      let rgb;
+      if (isBlend) {
+        const w = clamp((level / (LEVELS - 1)) * (physKind === 'paint' ? 0.72 : Math.min(0.65, 0.22 + 0.055 * amount)));
+        rgb = [0, 1, 2].map((c) => clamp(base[n * 3 + c] * (1 - w) + dyeRgb[c] * w));
+      } else {
+        for (let i = 0; i < N; i++) {
+          const q = k ? x[i] + s * k[i] : mixKs(x[i], paint[i], s);
+          mixed[i] = reflectance(q);
+        }
+        rgb = spectrumToRgb(mixed);
       }
-      const rgb = spectrumToRgb(mixed);
       const at = (level * nodes + n) * 4;
       for (let c = 0; c < 3; c++) out[at + c] = rgb[c] - base[n * 3 + c];
     }

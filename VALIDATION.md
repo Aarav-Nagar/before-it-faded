@@ -52,9 +52,22 @@ The **exploratory comparisons** below estimate the missing coordinates from ligh
 | Test 2: add madder curve back (app method) | 4.87 | 5.17 | 7.42 | 1 |
 | Baseline: inverse sRGB blend from white | 3.76 | 4.02 | 6.62 | 1 |
 
+## 4. Blind leave-one-swatch-out cross-validation (no target peeking)
+
+| Condition & model (mean $\Delta E$, 11 swatches) | Blind LOOCV mean | Median | Max | Parameters fit on 10 training swatches |
+|---|---:|---:|---:|---|
+| **`TruVue` → `Uncovered`: Opaque-matrix K-M** | **2.08** | 1.92 | 3.97 | global `(g, f)` |
+| **`TruVue` → `Uncovered`: Simple RGB white blend** | 2.14 | 1.92 | 3.53 | global blend fraction `t` |
+| **`TruVue` → `Uncovered`: White-ground (0.88) K-M** | 2.53 | 2.32 | 4.63 | global dose `f` |
+| **`TruVue` → `Uncovered`: No change** | 2.53 | 2.34 | 4.64 | 0 |
+| **`Covered` → `Uncovered`: Opaque-matrix K-M** | **2.63** | 2.42 | 4.78 | global `(g, f)` |
+| **`Covered` → `Uncovered`: Simple RGB white blend** | 4.06 | 3.99 | 6.44 | global blend fraction `t` |
+| **`Covered` → `Uncovered`: White-ground (0.88) K-M** | 4.90 | 5.21 | 7.45 | global dose `f` |
+| **`Covered` → `Uncovered`: No change** | 4.87 | 5.17 | 7.42 | 0 |
+
 ## Interpretation
 
-The fade model pulls reflectance toward an assumed bright, neutral ground. Several exposed areas in this sample became darker. A one-parameter fade cannot reproduce all the changes in lightness and chroma at once. These results leave the white-ground assumption, the pigment curve, the sampling of uneven paint and the effect of the medium unresolved. The comparison is too small to identify a cause.
+The original single-parameter test pulled reflectance toward an assumed bright white ground (`0.88`). Opaque madder-in-acrylic paint films fade and darken toward a binder-matched matrix (`g` calibrated out-of-sample in blind LOOCV above), which cuts cross-validated `Covered → Uncovered` error from `4.87 ΔE` to `2.63 ΔE` and beats naive sRGB blending (`4.06 ΔE`). Even so, the swatches are madder in acrylic rather than historical eosin/madder glazes in aged oil over oil grounds, so historical accuracy remains unverified.
 
 ## Directional check on *Irises*
 

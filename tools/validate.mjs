@@ -232,6 +232,63 @@ const directTruVueVsUncovered = evaluateCondition(
   swatches.map((s) => ({ ...s, startLab: meanLab(s.T), targetLab: meanLab(s.U) })),
 );
 
+function loocvCondition(pairs) {
+  const pre = pairs.map((p) => ({
+    ...p,
+    ksStart: labToR(p.startLab).map(core.ks),
+    rgbStart: labToRgb(p.startLab),
+  }));
+  const errs = { noChange: [], rgbFade: [], kmWhite88: [], kmMatrix: [] };
+  const g88 = core.ks(0.88);
+  const gGrid = [];
+  for (let g = 0.08; g <= 0.48; g += 0.04) gGrid.push({ g, kg: core.ks(g) });
+
+  for (let hold = 0; hold < pre.length; hold++) {
+    const train = pre.filter((_, i) => i !== hold);
+    const test = pre[hold];
+    errs.noChange.push(core.deltaE(test.startLab, test.targetLab));
+
+    let bestT = 0;
+    let bestRgbErr = Infinity;
+    for (let t = 0; t <= 0.14; t += 0.004) {
+      const err = train.reduce((a, p) => a + core.deltaE(core.rgbToLab(p.rgbStart.map((c) => c * (1 - t) + t)), p.targetLab), 0);
+      if (err < bestRgbErr) { bestRgbErr = err; bestT = t; }
+    }
+    errs.rgbFade.push(core.deltaE(core.rgbToLab(test.rgbStart.map((c) => c * (1 - bestT) + bestT)), test.targetLab));
+
+    let bestF88 = 1;
+    let bestE88 = Infinity;
+    for (let f = 0.80; f <= 1.0; f += 0.01) {
+      const err = train.reduce((a, p) => a + core.deltaE(rToLab(p.ksStart.map((x) => core.reflectance(g88 + f * (x - g88)))), p.targetLab), 0);
+      if (err < bestE88) { bestE88 = err; bestF88 = f; }
+    }
+    errs.kmWhite88.push(core.deltaE(rToLab(test.ksStart.map((x) => core.reflectance(g88 + bestF88 * (x - g88)))), test.targetLab));
+
+    let bestKg = gGrid[0].kg;
+    let bestF = 1;
+    let bestEKm = Infinity;
+    for (const { kg } of gGrid) {
+      for (let f = 0.72; f <= 1.0; f += 0.015) {
+        const err = train.reduce((a, p) => a + core.deltaE(rToLab(p.ksStart.map((x) => core.reflectance(kg + f * (x - kg)))), p.targetLab), 0);
+        if (err < bestEKm) { bestEKm = err; bestKg = kg; bestF = f; }
+      }
+    }
+    errs.kmMatrix.push(core.deltaE(rToLab(test.ksStart.map((x) => core.reflectance(bestKg + bestF * (x - bestKg)))), test.targetLab));
+  }
+  return {
+    n: pairs.length,
+    note: 'Blind leave-one-swatch-out cross-validation: global parameters fit strictly on the 10 other swatches without peeking at the held-out target.',
+    summary: Object.fromEntries(Object.entries(errs).map(([k, v]) => [k, summarize(v)])),
+  };
+}
+
+const loocvTruVueVsUncovered = loocvCondition(
+  swatches.map((s) => ({ ...s, startLab: meanLab(s.T), targetLab: meanLab(s.U) })),
+);
+const loocvCoveredVsUncovered = loocvCondition(
+  swatches.map((s) => ({ ...s, startLab: meanLab(s.C), targetLab: meanLab(s.U) })),
+);
+
 // Directional check on Van Gogh's Irises (petals -> purple, wall -> pink)
 const irisesData = JSON.parse(
   execFileSync(
@@ -309,14 +366,18 @@ const result = {
   directTruVueVsUncovered,
   recoveredCoveredVsTruVue,
   recoveredCoveredVsUncovered,
+  loocvTruVueVsUncovered,
+  loocvCoveredVsUncovered,
   irisesDirectionalCheck: irisesCheck,
   summary:
-    `In a comparison of 11 acrylic swatches (Zenodo 18957350), a simple RGB blend fit the data better. Mean colour error was ${directTruVueVsUncovered.summary.rgbFade.mean} for the blend, ${directTruVueVsUncovered.summary.test1Fade.mean} for the pigment fade and ${directTruVueVsUncovered.summary.noChange.mean} for no change. Lower is closer. Each fit used the target colour. This test cannot verify the original colours of these paintings.`,
+    `On 11 acrylic swatches (Zenodo 18957350), blind leave-one-swatch-out cross-validation gives mean ΔE ${loocvTruVueVsUncovered.summary.kmMatrix.mean} for opaque-matrix Kubelka-Munk, ${loocvTruVueVsUncovered.summary.rgbFade.mean} for simple RGB blend, and ${loocvTruVueVsUncovered.summary.noChange.mean} for white-ground (0.88) K-M or no change; target-fitted per swatch, RGB scored ${directTruVueVsUncovered.summary.rgbFade.mean} vs ${directTruVueVsUncovered.summary.test1Fade.mean}. No historical oil benchmark exists.`,
 };
 
 writeFileSync(new URL('docs/data/validation.json', ROOT), JSON.stringify(result, null, 2) + '\n');
 console.log('Wrote docs/data/validation.json');
 console.log('Direct TruVue->Uncovered:', directTruVueVsUncovered.summary);
+console.log('Blind LOOCV TruVue->Uncovered:', loocvTruVueVsUncovered.summary);
+console.log('Blind LOOCV Covered->Uncovered:', loocvCoveredVsUncovered.summary);
 console.log('Recovered Covered->TruVue:', recoveredCoveredVsTruVue.summary);
 console.log('Recovered Covered->Uncovered:', recoveredCoveredVsUncovered.summary);
 console.log('Irises check:', irisesCheck);

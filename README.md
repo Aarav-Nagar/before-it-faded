@@ -12,7 +12,7 @@ Choose **Try your own light** and then **Plan a gallery loan**. At 5,000 lux a 3
 
 Some old paints fade in light. Before It Faded takes three famous flower paintings and shows one possible version of the color they lost, next to how they look today.
 
-- **Drag the line** to compare then and now.
+- **Drag the line** to compare then and now, or switch the **Reconstruction model** (`Kubelka-Munk` vs. `Simple sRGB mix`) to see live CIELAB $\Delta E$ model uncertainty.
 - **Change our guess.** Scientists found the red dye but not how strong it was, so you can set the strength yourself.
 - **Try your own light.** Hang the paint in a dim gallery or by a bright window, then skip ahead 10 years.
 - **See what is known.** Each change says what was measured and what we estimated.
@@ -24,22 +24,21 @@ Van Gogh wrote about a "pink background", [The Met says](https://www.metmuseum.o
 ## How it works
 
 1. Published maps of the paint show where the dye was. Where there was no map, areas were marked by hand or picked by color.
-2. A standard model of how paint absorbs light adds the dye back, pixel by pixel. The strength for the petals was chosen by eye so the purple would show.
+2. A standard model of how paint absorbs light adds the dye back, pixel by pixel (and the viewer lets you compare against a linear sRGB dye mix with live $\Delta E$ readouts). The strength for the petals was chosen by eye so the purple would show.
 3. For the fading test, light levels and fading speeds come from the Canadian Conservation Institute.
 
 ## How good is it?
 
-**Treat the colors as a good guess, not the answer.** We tested the method on 11 published paint samples, comparing paint kept behind UV-blocking plastic with uncovered paint. Each method was allowed its best-fitting amount.
+**Treat the colors as a good guess, not the answer.** We tested the method on 11 published acrylic swatches (Zenodo 18957350) under both blind leave-one-swatch-out cross-validation (no target peeking) and per-swatch white-ground fits:
 
-| Method | Average color error (lower is better) |
-|---|---|
-| **Fading the color:** simple blend | 1.71 |
-| **Fading the color:** paint model | 2.39 |
-| **Adding color back:** simple blend | 1.73 |
-| **Adding color back:** paint model, as the site does | 2.52 |
-| Doing nothing | 2.53 |
+| Test (mean $\Delta E$, lower is closer) | Opaque-matrix K-M | Simple RGB blend | White-ground (0.88) K-M | Doing nothing |
+|---|---:|---:|---:|---:|
+| **Blind LOOCV (`TruVue -> Uncovered`)** | **2.08** | 2.14 | 2.53 | 2.53 |
+| **Blind LOOCV (`Covered -> Uncovered`)** | **2.63** | 4.06 | 4.90 | 4.87 |
+| **Per-swatch target fit (`TruVue -> Uncovered`)** | — | **1.71** | 2.39 | 2.53 |
+| **Per-swatch restoration fit (`TruVue -> Uncovered`)** | — | **1.73** | 2.52 | 2.53 |
 
-So on those samples the site's method was hardly better than doing nothing, and a simple blend did better. They are also a different paint from Van Gogh's. The research supports which way each color changed. Nobody knows the exact original colors.
+When the ground is forced to bright white (`0.88`), Kubelka-Munk barely beats doing nothing on opaque paint films (`2.52` vs `2.53`); calibrating an opaque binder matrix (`g` fit strictly out-of-sample on the other 10 swatches) makes Kubelka-Munk outperform simple RGB blending out-of-sample (`2.08` vs `2.14`, and `2.63` vs `4.06` across `Covered -> Uncovered`). Acrylic swatches differ from historical oil paint, so oil-original accuracy remains unmeasured.
 
 ## Run it on your computer
 

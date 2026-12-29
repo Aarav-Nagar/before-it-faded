@@ -96,6 +96,13 @@ def main():
             px_left = page.evaluate('window.beforeItFaded.pixel(0.15, 0.15)')
             px_right = page.evaluate('window.beforeItFaded.pixel(0.85, 0.15)')
             assert px_left != px_right, f'expected reconstruction difference on Irises wall: {px_left} vs {px_right}'
+            assert 'ΔE' in page.locator('#modelDiff').inner_text()
+            page.select_option('#modelMode', 'blend')
+            page.wait_for_timeout(200)
+            px_blend = page.evaluate('window.beforeItFaded.pixel(0.15, 0.15)')
+            assert px_blend != px_left, f'expected modelMode blend pixel change: {px_left} vs {px_blend}'
+            page.select_option('#modelMode', 'glaze')
+            page.wait_for_timeout(200)
 
             # History slider -> Today (100) makes left side match photo
             page.locator('#faded').fill('100')

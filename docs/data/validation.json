@@ -948,6 +948,58 @@
       }
     ]
   },
+  "loocvTruVueVsUncovered": {
+    "n": 11,
+    "note": "Blind leave-one-swatch-out cross-validation: global parameters fit strictly on the 10 other swatches without peeking at the held-out target.",
+    "summary": {
+      "noChange": {
+        "mean": 2.53,
+        "median": 2.34,
+        "max": 4.64
+      },
+      "rgbFade": {
+        "mean": 2.14,
+        "median": 1.92,
+        "max": 3.53
+      },
+      "kmWhite88": {
+        "mean": 2.53,
+        "median": 2.32,
+        "max": 4.63
+      },
+      "kmMatrix": {
+        "mean": 2.08,
+        "median": 1.92,
+        "max": 3.97
+      }
+    }
+  },
+  "loocvCoveredVsUncovered": {
+    "n": 11,
+    "note": "Blind leave-one-swatch-out cross-validation: global parameters fit strictly on the 10 other swatches without peeking at the held-out target.",
+    "summary": {
+      "noChange": {
+        "mean": 4.87,
+        "median": 5.17,
+        "max": 7.42
+      },
+      "rgbFade": {
+        "mean": 4.06,
+        "median": 3.99,
+        "max": 6.44
+      },
+      "kmWhite88": {
+        "mean": 4.9,
+        "median": 5.21,
+        "max": 7.45
+      },
+      "kmMatrix": {
+        "mean": 2.63,
+        "median": 2.42,
+        "max": 4.78
+      }
+    }
+  },
   "irisesDirectionalCheck": {
     "petals": {
       "pixels": 5829,
@@ -964,5 +1016,5 @@
       "meanDeltaE": 6.25
     }
   },
-  "summary": "In a comparison of 11 acrylic swatches (Zenodo 18957350), a simple RGB blend fit the data better. Mean colour error was 1.71 for the blend, 2.39 for the pigment fade and 2.53 for no change. Lower is closer. Each fit used the target colour. This test cannot verify the original colours of these paintings."
+  "summary": "On 11 acrylic swatches (Zenodo 18957350), blind leave-one-swatch-out cross-validation gives mean ΔE 2.08 for opaque-matrix Kubelka-Munk, 2.14 for simple RGB blend, and 2.53 for white-ground (0.88) K-M or no change; target-fitted per swatch, RGB scored 1.71 vs 2.39. No historical oil benchmark exists."
 }

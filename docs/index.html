@@ -46,7 +46,11 @@
           <span class="ends"><span>Estimate</span><output id="fadedText" for="faded"></output><span>Today</span></span>
           <input id="faded" type="range" min="0" max="100" value="0">
         </label>
-        <p class="hint">The slider varies the amount of simulated colour added. Each setting is a possibility because the original colours and past exposure are unknown.</p>
+        <div class="row model-row">
+          <label class="model-pick" for="modelMode">Reconstruction model <select id="modelMode"><option value="glaze" selected>Pigment curve (Kubelka-Munk)</option><option value="blend">Simple sRGB mix (comparison)</option></select></label>
+        </div>
+        <p class="hint" id="modelDiff"></p>
+        <p class="hint">The slider varies simulated colour added; the model selector contrasts translucent optical-depth glaze math with naive linear colour mixing.</p>
       </div>
 
       <div id="lightControls" hidden>
@@ -121,7 +125,7 @@
         <li>Published maps of chemical elements help locate the affected areas. The report identifies regions selected by hand.</li>
         <li>For your own light, doses come from the Canadian Conservation Institute. We assume colorant is lost exponentially.</li>
       </ol>
-      <p>On 11 madder-in-acrylic swatches, adding colour back as this site does scored 2.52 in average colour error. Leaving the colour alone scored 2.53, and a simple inverse colour blend scored 1.73. Lower is closer. Both colour-changing methods were fitted on these swatches, which use a different material from the paintings. A test on oil paint with measured earlier colours would help check how close the preview comes.</p>
+      <p>On 11 madder-in-acrylic swatches (Zenodo 18957350), blind leave-one-swatch-out cross-validation scores 2.08 ΔE (TruVue → Uncovered) and 2.63 ΔE (Covered → Uncovered) for opaque-matrix Kubelka-Munk versus 2.14 / 4.06 ΔE for a simple RGB white blend and 2.53 / 4.87 ΔE when leaving colours unchanged (white-ground 0.88 Kubelka-Munk scored 2.53 / 4.90 ΔE); when fitted per swatch toward 0.88 gesso, glaze restoration scored 2.52 ΔE vs 1.73 ΔE for RGB blends. Acrylic swatches use a different medium from oil paintings, so oil-original tests remain unmeasured.</p>
     </div>
     <div>
       <h3>What it cannot do</h3>
