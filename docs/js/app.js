@@ -14,7 +14,7 @@ const state = {
   painting: 0,
   close: false,
   mode: 'history',
-  faded: 0, // 0 = as painted, 1 = today
+  faded: 0, // 0 = largest hypothesized colour change, 1 = museum photo
   split: 0.5,
   lux: 50, // left of the line
   otherLux: 5000, // right of the line; 0 = the museum photo
@@ -209,7 +209,7 @@ function renderResults() {
     const share2 = s.on ? fraction(layer, state.case, state.otherLux || state.lux) : 0;
     $(`pair${i}`).replaceChildren(...(twoLights()
       ? [chip(start, 'New'), chip(now, lightName(state.lux)), chip(colourAt(i, share2), lightName(state.otherLux))]
-      : [chip(start, 'Before (estimate)'), ...(state.faded > 0 && state.faded < 1 ? [chip(now, 'On screen')] : []), chip(today, 'Today')]));
+      : [chip(start, 'Possible earlier colour'), ...(state.faded > 0 && state.faded < 1 ? [chip(now, 'On screen')] : []), chip(today, 'Today')]));
     let note = '';
     if (state.mode === 'light') {
       if (layer.kind === 'paint') {
@@ -223,7 +223,7 @@ function renderResults() {
     spoken.push(`${layer.area}: ${core.colourName(now)}${state.mode === 'history' ? `, today ${core.colourName(today)}` : ''}`);
   });
   const lead = state.mode === 'history'
-    ? `Reconstruction with ${Math.round(state.faded * 100)} percent of the lost change applied.`
+    ? `Colour preview with ${Math.round((1 - state.faded) * 100)} percent of the simulated addition applied.`
     : `After ${plainYears()} at ${state.lux} lux.`;
   const message = `${lead} ${spoken.join('. ')}.`;
   clearTimeout(renderResults.timer);
@@ -335,12 +335,12 @@ function renderSurvival() {
 const plainYears = () => (state.years === 0 ? 'no time' : state.years === 1 ? '1 year' : `${state.years} years`);
 
 function update() {
-  $('fadedText').textContent = state.faded === 0 ? 'before fading' : state.faded === 1 ? 'as it is today' : `${Math.round(state.faded * 100)}% faded`;
+  $('fadedText').textContent = state.faded === 0 ? 'full estimate' : state.faded === 1 ? 'museum photo' : `${Math.round((1 - state.faded) * 100)}% of simulated colour`;
   $('faded').setAttribute('aria-valuetext', $('fadedText').textContent);
   $('yearsText').textContent = state.years === 0 ? 'new paint' : plainYears();
   $('years').setAttribute('aria-valuetext', $('yearsText').textContent);
   $('years').value = state.years;
-  $('leftTag').textContent = state.mode === 'history' ? 'Reconstruction' : lightName(state.lux);
+  $('leftTag').textContent = state.mode === 'history' ? 'Possible earlier colour' : lightName(state.lux);
   $('rightTag').textContent = twoLights() ? lightName(state.otherLux) : 'Museum photo, today';
   draw();
   renderResults();

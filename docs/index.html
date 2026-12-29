@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Before It Faded: how some paintings have changed colour</title>
-<meta name="description" content="Three flower paintings have lost colour. See a reconstruction from published conservation research, and how sure we are.">
+<meta name="description" content="Compare possible earlier colours in three paintings and plan a gallery loan within an example light budget.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
 <script type="module" src="js/app.js"></script>
@@ -24,29 +24,29 @@
         <div class="frame" id="frame">
           <canvas id="canvas" role="img"></canvas>
           <div class="divider" id="divider" aria-hidden="true"><span></span></div>
-          <p class="side left" id="leftTag">Reconstruction</p>
+          <p class="side left" id="leftTag">Possible earlier colour</p>
           <p class="side right" id="rightTag">Museum photo, today</p>
         </div>
         <p class="loading" id="loading">Loading the painting…</p>
       </div>
       <figcaption>
         <span id="caption"></span>
-        <strong>One possible reconstruction based on conservation research.</strong>
+        <strong>Try a possible earlier colour and test what gallery light could do next.</strong>
       </figcaption>
     </figure>
 
     <div class="controls">
       <div class="tabs" role="group" aria-label="What to show">
         <button id="modeHistory" aria-pressed="true">What happened</button>
-        <button id="modeLight" disabled aria-pressed="false">Try your own light</button>
+        <button id="modeLight" disabled aria-pressed="false">Test gallery lighting</button>
       </div>
 
       <div id="historyControls">
         <label class="slider" for="faded">
-          <span class="ends"><span>Before</span><output id="fadedText" for="faded"></output><span>Today</span></span>
+          <span class="ends"><span>Estimate</span><output id="fadedText" for="faded"></output><span>Today</span></span>
           <input id="faded" type="range" min="0" max="100" value="0">
         </label>
-        <p class="hint">The slider has no dates because the painting’s past light exposure is unknown.</p>
+        <p class="hint">The slider varies the amount of simulated colour added. Each setting is a possibility because the original colours and past exposure are unknown.</p>
       </div>
 
       <div id="lightControls" hidden>
@@ -121,7 +121,7 @@
         <li>Published maps of chemical elements help locate the affected areas. The report identifies regions selected by hand.</li>
         <li>For your own light, doses come from the Canadian Conservation Institute. We assume colorant is lost exponentially.</li>
       </ol>
-      <p>On 11 madder-in-acrylic swatches, adding colour back as this site does scored 2.52 in average colour error. Leaving the colour alone scored 2.53, and a simple inverse colour blend scored 1.73. Lower is closer. These swatches use a different material from the paintings.</p>
+      <p>On 11 madder-in-acrylic swatches, adding colour back as this site does scored 2.52 in average colour error. Leaving the colour alone scored 2.53, and a simple inverse colour blend scored 1.73. Lower is closer. Both colour-changing methods were fitted on these swatches, which use a different material from the paintings. A test on oil paint with measured earlier colours would help check how close the preview comes.</p>
     </div>
     <div>
       <h3>What it cannot do</h3>
