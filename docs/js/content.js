@@ -114,7 +114,7 @@ export const PAINTINGS = [
     licence: 'Public domain image, released CC0 by The Met',
     link: 'https://www.metmuseum.org/art/collection/search/436534',
     source: 'centeno',
-    summary: 'These white roses were painted pink, on a pink table.',
+    summary: 'Research found pink in these white roses and on their table. We estimate how far it spread.',
     assume: 'which strokes were pink. The red was mapped in one area, and we guessed the rest.',
     credit2: 'The Met showed its own recolouring in 2015. The strengths here are ours to guess and yours to change.',
     close: 'Mapped area',
