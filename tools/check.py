@@ -66,6 +66,38 @@ def main():
                 assert not page.locator('#survival').is_hidden()
                 assert page.locator('#swatches li').count() == 5
                 check_page_clean(page, f'{vw}x{vh} light mode', errors)
+                page.click('#goLoan')
+                page.wait_for_timeout(250)
+                assert '12,000 lux-hours and leaves 138,000' in page.inner_text('#dimCheck')
+                assert page.evaluate("""() => {
+                    const b = document.querySelector('#priorDose').getBoundingClientRect();
+                    return document.elementFromPoint(b.x+8,b.y+10)?.id === 'priorDose';
+                }"""), 'The painting covers the loan form'
+                page.click('#tryDim')
+                assert page.input_value('#loanLux') == '50'
+                assert 'gain of 216 hours' in page.inner_text('#plan')
+                page.click('#fitLight')
+                assert page.input_value('#loanLux') == '625'
+                page.click('#fitLight')
+                assert page.input_value('#loanLux') == '626' and '240 over budget' in page.inner_text('#plan')
+                page.fill('#priorDose', '80000')
+                assert '291 lux' in page.inner_text('#fitLight')
+                page.fill('#priorDose', '150001')
+                assert not page.is_visible('#tryDim')
+                page.click('#modeHistory')
+                page.click('a[href="#swatchTest"]')
+                assert page.locator('#testId option').count() == 11
+                assert '1.39 to 1.33' in page.inner_text('#testScore')
+                page.click('#testPair')
+                assert page.input_value('#testStrength') == '50'
+                assert '0.57 to 1.14' in page.inner_text('#testScore')
+                page.select_option('#testModel', 'blend')
+                assert '0.57 to 9.86' in page.inner_text('#testScore')
+                page.fill('#testStrength','0')
+                for sample in page.locator('#testId option').evaluate_all('(opts)=>opts.map(o=>o.value)'):
+                    page.select_option('#testId', sample)
+                    assert 'No change' in page.inner_text('#testScore')
+                check_page_clean(page, f'{vw}x{vh} swatches', errors)
                 page.close()
 
             # 2. Functional checks on desktop (WebGL2 + controls + close-up + keyboard)

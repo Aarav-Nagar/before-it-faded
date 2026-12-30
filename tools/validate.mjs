@@ -232,6 +232,44 @@ const directTruVueVsUncovered = evaluateCondition(
   swatches.map((s) => ({ ...s, startLab: meanLab(s.T), targetLab: meanLab(s.U) })),
 );
 
+// Test the *actual* two display transforms rather than using a fading
+// model as a proxy for restoration. Only the observed U and T areas enter.
+// The two transforms each get one shared slider value, chosen on ten other
+// swatches. This secondary analysis uses the same data as the earlier fits.
+function displayCheck(samples) {
+  const candidates = Array.from({ length: 101 }, (_, i) => i / 100);
+  const display = ['glaze', 'blend'].map(kind => core.buildLut(spectra,
+    { kind, baseKind: 'glaze', colorant: 'madder' }, 1));
+  const cases = samples.map(s => {
+    const rgb = labToRgb(meanLab(s.U));
+    const target = meanLab(s.T);
+    const error = c => core.deltaE(core.rgbToLab(c), target);
+    return {
+      id: s.swatch, rgb, target, unchanged: error(rgb),
+      trials: display.map(lut => candidates.map(x => error(core.sampleLut(lut, rgb, x)))),
+    };
+  });
+  const round = v => Number(v.toFixed(4));
+  const rows = cases.map((s, hold) => {
+    const train = cases.filter((_, j) => j !== hold);
+    const choose = k => {
+      const loss = candidates.map((_, i) => train.reduce((sum, t) => sum + t.trials[k][i], 0));
+      const idx = loss.indexOf(Math.min(...loss));
+      return { strength: candidates[idx], error: round(s.trials[k][idx]),
+        rgb: core.sampleLut(display[k], s.rgb, candidates[idx]).map(round) };
+    };
+    return { id: s.id, input: s.rgb, target: labToRgb(s.target), targetLab: s.target,
+      unchanged: round(s.unchanged), glaze: choose(0), blend: choose(1) };
+  });
+  return {
+    note: 'Exploratory leave-one-swatch-out reconstruction from raw Uncovered to UV-filtered measurements. Madder amount 1, strength 0 to 100% in 1% steps, minimum mean CIE76 on the other ten. Targets are measured Lab. RGB chips are screen approximations.',
+    unchanged: summarize(rows.map(r => r.unchanged)),
+    glaze: summarize(rows.map(r => r.glaze.error)),
+    blend: summarize(rows.map(r => r.blend.error)), rows
+  };
+}
+const displayValidation = displayCheck(swatches);
+
 function loocvCondition(pairs) {
   const pre = pairs.map((p) => ({
     ...p,
@@ -277,7 +315,7 @@ function loocvCondition(pairs) {
   }
   return {
     n: pairs.length,
-    note: 'Blind leave-one-swatch-out cross-validation: global parameters fit strictly on the 10 other swatches without peeking at the held-out target.',
+    note: 'Fit global parameters on the ten other swatches. Covered coordinates depend on Uncovered readings, so that comparison is exploratory.',
     summary: Object.fromEntries(Object.entries(errs).map(([k, v]) => [k, summarize(v)])),
   };
 }
@@ -364,20 +402,22 @@ const result = {
     },
   },
   directTruVueVsUncovered,
+  displayValidation,
   recoveredCoveredVsTruVue,
   recoveredCoveredVsUncovered,
   loocvTruVueVsUncovered,
   loocvCoveredVsUncovered,
   irisesDirectionalCheck: irisesCheck,
   summary:
-    `On 11 acrylic swatches (Zenodo 18957350), blind leave-one-swatch-out cross-validation gives mean ΔE ${loocvTruVueVsUncovered.summary.kmMatrix.mean} for opaque-matrix Kubelka-Munk, ${loocvTruVueVsUncovered.summary.rgbFade.mean} for simple RGB blend, and ${loocvTruVueVsUncovered.summary.noChange.mean} for white-ground (0.88) K-M or no change; target-fitted per swatch, RGB scored ${directTruVueVsUncovered.summary.rgbFade.mean} vs ${directTruVueVsUncovered.summary.test1Fade.mean}. No historical oil benchmark exists.`,
+    `On 11 acrylic swatches (Zenodo 18957350), the display’s pigment curve scored ${displayValidation.glaze.mean} ΔE, simple mix ${displayValidation.blend.mean} and leaving the exposed colour alone ${displayValidation.unchanged.mean}. Lower is closer to the UV-filtered patch. The slider was fitted on the other ten each time.`,
 };
 
 writeFileSync(new URL('docs/data/validation.json', ROOT), JSON.stringify(result, null, 2) + '\n');
 console.log('Wrote docs/data/validation.json');
+console.log('Drawing methods on measured patches:', displayValidation.glaze, displayValidation.blend, displayValidation.unchanged);
 console.log('Direct TruVue->Uncovered:', directTruVueVsUncovered.summary);
-console.log('Blind LOOCV TruVue->Uncovered:', loocvTruVueVsUncovered.summary);
-console.log('Blind LOOCV Covered->Uncovered:', loocvCoveredVsUncovered.summary);
+console.log('Measured pairs, LOOCV TruVue->Uncovered:', loocvTruVueVsUncovered.summary);
+console.log('Exploratory reconstruction, LOOCV Covered->Uncovered:', loocvCoveredVsUncovered.summary);
 console.log('Recovered Covered->TruVue:', recoveredCoveredVsTruVue.summary);
 console.log('Recovered Covered->Uncovered:', recoveredCoveredVsUncovered.summary);
 console.log('Irises check:', irisesCheck);

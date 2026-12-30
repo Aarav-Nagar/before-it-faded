@@ -256,6 +256,48 @@ function renderVerdict() {
     : `${lead} ${plainYears()}, the ${layer.dye}: ${left(state.lux)}${twoLights() ? `, ${left(state.otherLux)}` : ''}.${chemical}`;
 }
 
+function wireSwatches(validation) {
+  const data = validation.displayValidation;
+  if (!data) { $('swatchTest').hidden = true; return; }
+  const options = $('testId');
+  for (const row of data.rows) options.append(new Option('No. ' + row.id, row.id));
+  options.value = '10';
+  const tables = {};
+  const paint = (id, rgb) => {
+    $(id).style.backgroundColor = 'rgb(' + rgb.map(v => Math.round(v * 255)).join(',') + ')';
+  };
+  function drawTest() {
+    const row = data.rows.find(r => r.id === Number(options.value));
+    const kind = $('testModel').value;
+    const value = $('testStrength').valueAsNumber;
+    tables[kind] ??= core.buildLut(spectra, { kind, baseKind: 'glaze', colorant: 'madder' }, 1);
+    const guess = core.sampleLut(tables[kind], row.input, value / 100);
+    const score = rgb => core.deltaE(core.rgbToLab(rgb), row.targetLab).toFixed(2);
+    const initial = score(row.input), after = score(guess);
+    paint('testExposed', row.input);
+    paint('testGuess', guess);
+    paint('testTarget', row.target);
+    $('testAmount').textContent = value + '%';
+    const verdict = +after < +initial ? 'Closer' : +after > +initial ? 'Further away' : 'No change at this precision';
+    $('testScore').textContent = verdict + '. Error went from ' + initial + ' to ' + after + ' ΔE.';
+    $('testPair').textContent = 'Keep ' + value + '% and try sample ' + (row.id === 10 ? 6 : 10);
+  }
+  $('testPair').onclick = () => { options.value = options.value === '10' ? '6' : '10'; drawTest(); };
+  options.onchange = $('testModel').onchange = $('testStrength').oninput = drawTest;
+  $('testFinding').textContent = 'We hid one sample at a time and chose the amount that worked best on the other ten. Both methods chose zero every time. The average error stayed at ' + data.unchanged.mean + ' ΔE.';
+  drawTest();
+}
+
+// Move the sticky picture out of the way smoothly as the loan form
+// reaches it. The loan input changes no pixel in the painting.
+function clearPlanner() {
+  const wall = document.querySelector('.wall');
+  const loan = $('loan');
+  const amount = $('survival').hidden || loan.hidden || innerWidth > 900 ? 0 :
+    Math.min(wall.offsetHeight, Math.max(0, wall.offsetHeight + 16 - loan.getBoundingClientRect().top));
+  wall.style.setProperty('--loan-shift', -amount + 'px');
+}
+
 function renderLoan() {
   const dim = Math.min(state.lux, state.otherLux), bright = Math.max(state.lux, state.otherLux);
   const days = $('days').valueAsNumber, hours = $('opening').valueAsNumber;
@@ -279,7 +321,8 @@ function renderLoan() {
   };
   $('resetLight').hidden = lux === bright;
   $('resetLight').onclick = () => update(bright);
-  $('fitLoan').hidden = $('fitLight').hidden = true;
+  $('fitLoan').hidden = $('fitLight').hidden = $('tryDim').hidden = true;
+  $('dimCheck').textContent = '';
   $('loanBaseline').textContent = 'Choose a whole number from 1 to ' + num(bright) + ' lux.';
   if (!$('priorDose').validity.valid || !setting.validity.valid) {
     $('plan').textContent = !$('priorDose').validity.valid ?
@@ -294,6 +337,12 @@ function renderLoan() {
   const dose = n => num(n) + (n === 1 ? ' lux-hour' : ' lux-hours');
   $('loanBaseline').textContent = 'At the room’s ' + num(bright) + ' lux, ' + num(roomHours) +
     ' of ' + duration(totalHours) + (roomHours === 1 ? ' fits' : ' fit') + ' as full days.';
+  const reference = 50 * totalHours;
+  $('dimCheck').textContent = 'At 50 lux, the dim gallery example uses ' + dose(reference) +
+    (reference <= budget ? ' and leaves ' + dose(budget - reference) + '.' :
+      ', exceeding the remaining dose by ' + dose(reference - budget) + '.');
+  $('tryDim').hidden = lux === 50 || budget === 0;
+  $('tryDim').onclick = () => update(50);
   if (budget === 0) {
     $('plan').textContent = (prior > annual ? 'Earlier exposure is ' + dose(prior - annual) +
       ' over the comparison dose.' : 'The comparison dose is used up.') +
@@ -303,7 +352,7 @@ function renderLoan() {
   const access = gainedHours ? ' This keeps ' + duration(viewingHours) +
     ' open, a gain of ' + duration(gainedHours) + ' over the room light.' : '';
   const edge = threshold == null ? '' : ' For all ' + duration(totalHours) +
-    ', the brightest setting that fits is ' + num(threshold) + ' lux.';
+    ', the arithmetic ceiling is ' + num(threshold) + ' whole lux.';
   const minutes = Math.floor(budget * 60 / (lux * days));
   const fallback = threshold == null && over ? (minutes ?
     ' At this light, only ' + minutes + ' min a day would fit.' :
@@ -315,7 +364,7 @@ function renderLoan() {
     const crossing = lux === threshold;
     $('fitLight').hidden = false;
     $('fitLight').textContent = crossing ? 'Try ' + num(threshold + 1) + ' lux' :
-      (lux > threshold ? 'Dim to ' : 'Raise to ') + num(threshold) + ' lux';
+      'Test ' + num(threshold) + ' lux';
     $('fitLight').onclick = () => update(threshold + (crossing ? 1 : 0));
   }
   $('fitLoan').hidden = !over || maxDays < 1;
@@ -329,6 +378,7 @@ function renderLoan() {
 
 function renderSurvival() {
   $('survival').hidden = state.mode !== 'light';
+  requestAnimationFrame(clearPlanner);
   if (state.mode !== 'light') return;
   const sides = [state.lux, ...(twoLights() ? [state.otherLux] : [])];
   // Same exposure in the brighter room, assuming dark storage between displays.
@@ -467,7 +517,7 @@ function wire() {
   $('modeLight').disabled = false;
   $('goLoan').onclick = () => {
     $('days').focus({ preventScroll: true });
-    $('loan').scrollIntoView({ block: 'center' });
+    $('loan').scrollIntoView({ block: 'start' });
   };
   $('loanLux').oninput = $('priorDose').oninput = $('days').oninput = $('opening').oninput = renderLoan;
   $('faded').oninput = (e) => { state.faded = e.target.value / 100; update(); };
@@ -543,6 +593,9 @@ async function start() {
   spectra = Float32Array.from(new Uint16Array(buffer), (v) => v / 65535);
   core.setEosin(eosin.values);
   $('validationLine').textContent = validation.summary;
+  wireSwatches(validation);
+  addEventListener('scroll', clearPlanner, { passive: true });
+  addEventListener('resize', clearPlanner);
   renderer = createRenderer($('canvas'), { forceCanvas: new URLSearchParams(location.search).has('canvas') });
   wire();
   const moving = !matchMedia('(prefers-reduced-motion: reduce)').matches;

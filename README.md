@@ -4,7 +4,7 @@
 
 [**Open the site**](https://aarav-nagar.github.io/before-it-faded/) · [How it works](METHOD.md) · [How well it works](VALIDATION.md)
 
-Choose **Try your own light** and then **Plan a gallery loan**. At 5,000 lux a 30-day show with eight hours of light a day uses eight times the exposure of a year at 50 lux for 3,000 hours. Enter 80,000 lux-hours for a previous loan. Now only one full day fits. Compare a shorter run with dimming the room or limiting daily light. This is a comparison, not a conservation limit.
+Choose **Try your own light** and then **Plan a gallery loan**. A 30-day show at 5,000 lux fits just three full days under the example budget. Compare 50 lux to keep all 240 hours, then try 625 and 626 lux to find the boundary. Add 80,000 lux-hours for a previous loan. The ceiling drops to 291 lux. This exercise compares light doses only. It cannot set a safe light level.
 
 ![Irises: a pink reconstruction on the left, the museum photo today on the right](docs/screenshot.png)
 
@@ -29,16 +29,11 @@ Van Gogh wrote about a "pink background", [The Met says](https://www.metmuseum.o
 
 ## How good is it?
 
-**Treat the colors as a good guess, not the answer.** We tested the method on 11 published acrylic swatches (Zenodo 18957350) under both blind leave-one-swatch-out cross-validation (no target peeking) and per-swatch white-ground fits:
+**Would you add the red back?** In the [paint test](https://aarav-nagar.github.io/before-it-faded/#swatchTest), leave the pigment slider at 50%. Error drops from 1.39 to 1.33 on sample 10. Switch to sample 6 without moving it. The error doubles from 0.57 to 1.14. These are tiny colour distances. The numbers make the change easier to judge than a monitor does.
 
-| Test (mean $\Delta E$, lower is closer) | Opaque-matrix K-M | Simple RGB blend | White-ground (0.88) K-M | Doing nothing |
-|---|---:|---:|---:|---:|
-| **Blind LOOCV (`TruVue -> Uncovered`)** | **2.08** | 2.14 | 2.53 | 2.53 |
-| **Blind LOOCV (`Covered -> Uncovered`)** | **2.63** | 4.06 | 4.90 | 4.87 |
-| **Per-swatch target fit (`TruVue -> Uncovered`)** | — | **1.71** | 2.39 | 2.53 |
-| **Per-swatch restoration fit (`TruVue -> Uncovered`)** | — | **1.73** | 2.52 | 2.53 |
+We ran the same two methods that draw the reconstruction on [11 measured acrylic swatches](https://doi.org/10.5281/zenodo.18957350). Could one amount of red, chosen on ten, bring the exposed patch of the eleventh closer to its UV-filtered neighbour? Both methods picked **zero in every round**. Each tied the unchanged baseline at 2.53 ΔE. That leaves the painting's colour strength an artistic and historical hypothesis.
 
-When the ground is forced to bright white (`0.88`), Kubelka-Munk barely beats doing nothing on opaque paint films (`2.52` vs `2.53`); calibrating an opaque binder matrix (`g` fit strictly out-of-sample on the other 10 swatches) makes Kubelka-Munk outperform simple RGB blending out-of-sample (`2.08` vs `2.14`, and `2.63` vs `4.06` across `Covered -> Uncovered`). Acrylic swatches differ from historical oil paint, so oil-original accuracy remains unmeasured.
+A separate experiment predicts fading in the other direction. An opaque-paint model scored 2.08 against 2.14 for mixing with white. Neither draws these paintings. The [full comparison](VALIDATION.md) separates measured patches, fitted examples and reconstructed data. How accurately we recover colour in aged oil remains unknown.
 
 ## Run it on your computer
 

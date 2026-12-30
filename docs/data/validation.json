@@ -324,6 +324,433 @@
       }
     ]
   },
+  "displayValidation": {
+    "note": "Exploratory leave-one-swatch-out reconstruction from raw Uncovered to UV-filtered measurements. Madder amount 1, strength 0 to 100% in 1% steps, minimum mean CIE76 on the other ten. Targets are measured Lab. RGB chips are screen approximations.",
+    "unchanged": {
+      "mean": 2.53,
+      "median": 2.35,
+      "max": 4.64
+    },
+    "glaze": {
+      "mean": 2.53,
+      "median": 2.35,
+      "max": 4.64
+    },
+    "blend": {
+      "mean": 2.53,
+      "median": 2.35,
+      "max": 4.64
+    },
+    "rows": [
+      {
+        "id": 1,
+        "input": [
+          0.6412134735886403,
+          0.17360715982231953,
+          0.18739019421357167
+        ],
+        "target": [
+          0.6562383114776155,
+          0.17880636203096423,
+          0.19082592323835354
+        ],
+        "targetLab": [
+          38.536,
+          49.458000000000006,
+          27.816000000000003
+        ],
+        "unchanged": 1.4293,
+        "glaze": {
+          "strength": 0,
+          "error": 1.4293,
+          "rgb": [
+            0.6412,
+            0.1736,
+            0.1874
+          ]
+        },
+        "blend": {
+          "strength": 0,
+          "error": 1.4293,
+          "rgb": [
+            0.6412,
+            0.1736,
+            0.1874
+          ]
+        }
+      },
+      {
+        "id": 2,
+        "input": [
+          0.6043546969237973,
+          0.1848761980964091,
+          0.20167962112407423
+        ],
+        "target": [
+          0.6267304845835708,
+          0.1823840106681941,
+          0.19422987495737162
+        ],
+        "targetLab": [
+          37.248000000000005,
+          46.68,
+          25.394000000000002
+        ],
+        "unchanged": 3.4457,
+        "glaze": {
+          "strength": 0,
+          "error": 3.4457,
+          "rgb": [
+            0.6044,
+            0.1849,
+            0.2017
+          ]
+        },
+        "blend": {
+          "strength": 0,
+          "error": 3.4457,
+          "rgb": [
+            0.6044,
+            0.1849,
+            0.2017
+          ]
+        }
+      },
+      {
+        "id": 3,
+        "input": [
+          0.6295130237621057,
+          0.18012471808806868,
+          0.20033141151409617
+        ],
+        "target": [
+          0.6634426343107814,
+          0.17963507435606443,
+          0.20050101453994484
+        ],
+        "targetLab": [
+          38.952,
+          50.098,
+          26.894
+        ],
+        "unchanged": 4.0438,
+        "glaze": {
+          "strength": 0,
+          "error": 4.0438,
+          "rgb": [
+            0.6295,
+            0.1801,
+            0.2003
+          ]
+        },
+        "blend": {
+          "strength": 0,
+          "error": 4.0438,
+          "rgb": [
+            0.6295,
+            0.1801,
+            0.2003
+          ]
+        }
+      },
+      {
+        "id": 4,
+        "input": [
+          0.6684519484950199,
+          0.20247457985781397,
+          0.1981334200678621
+        ],
+        "target": [
+          0.6547132712726388,
+          0.19600705848579086,
+          0.18210467888984916
+        ],
+        "targetLab": [
+          39.05,
+          47.518,
+          29.744
+        ],
+        "unchanged": 1.6654,
+        "glaze": {
+          "strength": 0,
+          "error": 1.6654,
+          "rgb": [
+            0.6685,
+            0.2025,
+            0.1981
+          ]
+        },
+        "blend": {
+          "strength": 0,
+          "error": 1.6654,
+          "rgb": [
+            0.6685,
+            0.2025,
+            0.1981
+          ]
+        }
+      },
+      {
+        "id": 5,
+        "input": [
+          0.5949560082042308,
+          0.17450247343362488,
+          0.1843755059121701
+        ],
+        "target": [
+          0.6006266008081929,
+          0.15760121847687322,
+          0.16701109480454362
+        ],
+        "targetLab": [
+          34.977999999999994,
+          46.562000000000005,
+          26.644
+        ],
+        "unchanged": 3.053,
+        "glaze": {
+          "strength": 0,
+          "error": 3.053,
+          "rgb": [
+            0.595,
+            0.1745,
+            0.1844
+          ]
+        },
+        "blend": {
+          "strength": 0,
+          "error": 3.053,
+          "rgb": [
+            0.595,
+            0.1745,
+            0.1844
+          ]
+        }
+      },
+      {
+        "id": 6,
+        "input": [
+          0.6079793905772973,
+          0.16594417916159174,
+          0.17335768736710883
+        ],
+        "target": [
+          0.6135861665674169,
+          0.1693868775998381,
+          0.17440783939059032
+        ],
+        "targetLab": [
+          36.06,
+          46.6,
+          26.921999999999997
+        ],
+        "unchanged": 0.5722,
+        "glaze": {
+          "strength": 0,
+          "error": 0.5722,
+          "rgb": [
+            0.608,
+            0.1659,
+            0.1734
+          ]
+        },
+        "blend": {
+          "strength": 0,
+          "error": 0.5722,
+          "rgb": [
+            0.608,
+            0.1659,
+            0.1734
+          ]
+        }
+      },
+      {
+        "id": 7,
+        "input": [
+          0.6344584283063093,
+          0.19060996308193365,
+          0.20126003225751116
+        ],
+        "target": [
+          0.6330187199543493,
+          0.17940403654416678,
+          0.18313434436465942
+        ],
+        "targetLab": [
+          37.4,
+          47.362,
+          27.383999999999997
+        ],
+        "unchanged": 2.3454,
+        "glaze": {
+          "strength": 0,
+          "error": 2.3454,
+          "rgb": [
+            0.6345,
+            0.1906,
+            0.2013
+          ]
+        },
+        "blend": {
+          "strength": 0,
+          "error": 2.3454,
+          "rgb": [
+            0.6345,
+            0.1906,
+            0.2013
+          ]
+        }
+      },
+      {
+        "id": 8,
+        "input": [
+          0.6502278444739228,
+          0.19394731334708956,
+          0.2082036428232349
+        ],
+        "target": [
+          0.6638516290720122,
+          0.1922786689116071,
+          0.1917910273294101
+        ],
+        "targetLab": [
+          39.384,
+          48.791999999999994,
+          28.764
+        ],
+        "unchanged": 3.5487,
+        "glaze": {
+          "strength": 0,
+          "error": 3.5487,
+          "rgb": [
+            0.6502,
+            0.1939,
+            0.2082
+          ]
+        },
+        "blend": {
+          "strength": 0,
+          "error": 3.5487,
+          "rgb": [
+            0.6502,
+            0.1939,
+            0.2082
+          ]
+        }
+      },
+      {
+        "id": 9,
+        "input": [
+          0.5392238564941404,
+          0.2166951619906271,
+          0.20984254043203604
+        ],
+        "target": [
+          0.537271859777409,
+          0.18785347472626052,
+          0.1763384952327549
+        ],
+        "targetLab": [
+          33.162,
+          37.81999999999999,
+          22.253999999999998
+        ],
+        "unchanged": 4.6389,
+        "glaze": {
+          "strength": 0,
+          "error": 4.6389,
+          "rgb": [
+            0.5392,
+            0.2167,
+            0.2098
+          ]
+        },
+        "blend": {
+          "strength": 0,
+          "error": 4.6389,
+          "rgb": [
+            0.5392,
+            0.2167,
+            0.2098
+          ]
+        }
+      },
+      {
+        "id": 10,
+        "input": [
+          0.5744921698245365,
+          0.14678276903420404,
+          0.1698414961320488
+        ],
+        "target": [
+          0.5579618837635603,
+          0.1350585685089351,
+          0.15708544822990175
+        ],
+        "targetLab": [
+          32.025999999999996,
+          45.006,
+          24.19
+        ],
+        "unchanged": 1.3924,
+        "glaze": {
+          "strength": 0,
+          "error": 1.3924,
+          "rgb": [
+            0.5745,
+            0.1468,
+            0.1698
+          ]
+        },
+        "blend": {
+          "strength": 0,
+          "error": 1.3924,
+          "rgb": [
+            0.5745,
+            0.1468,
+            0.1698
+          ]
+        }
+      },
+      {
+        "id": 11,
+        "input": [
+          0.6353158648695928,
+          0.186956997445732,
+          0.20320096467433868
+        ],
+        "target": [
+          0.6445129892876474,
+          0.18739605333063244,
+          0.19795685807078722
+        ],
+        "targetLab": [
+          38.30200000000001,
+          47.73199999999999,
+          26.29
+        ],
+        "unchanged": 1.6571,
+        "glaze": {
+          "strength": 0,
+          "error": 1.6571,
+          "rgb": [
+            0.6353,
+            0.187,
+            0.2032
+          ]
+        },
+        "blend": {
+          "strength": 0,
+          "error": 1.6571,
+          "rgb": [
+            0.6353,
+            0.187,
+            0.2032
+          ]
+        }
+      }
+    ]
+  },
   "recoveredCoveredVsTruVue": {
     "n": 11,
     "summary": {
@@ -950,7 +1377,7 @@
   },
   "loocvTruVueVsUncovered": {
     "n": 11,
-    "note": "Blind leave-one-swatch-out cross-validation: global parameters fit strictly on the 10 other swatches without peeking at the held-out target.",
+    "note": "Fit global parameters on the ten other swatches. Covered coordinates depend on Uncovered readings, so that comparison is exploratory.",
     "summary": {
       "noChange": {
         "mean": 2.53,
@@ -976,7 +1403,7 @@
   },
   "loocvCoveredVsUncovered": {
     "n": 11,
-    "note": "Blind leave-one-swatch-out cross-validation: global parameters fit strictly on the 10 other swatches without peeking at the held-out target.",
+    "note": "Fit global parameters on the ten other swatches. Covered coordinates depend on Uncovered readings, so that comparison is exploratory.",
     "summary": {
       "noChange": {
         "mean": 4.87,
@@ -1016,5 +1443,5 @@
       "meanDeltaE": 6.25
     }
   },
-  "summary": "On 11 acrylic swatches (Zenodo 18957350), blind leave-one-swatch-out cross-validation gives mean ΔE 2.08 for opaque-matrix Kubelka-Munk, 2.14 for simple RGB blend, and 2.53 for white-ground (0.88) K-M or no change; target-fitted per swatch, RGB scored 1.71 vs 2.39. No historical oil benchmark exists."
+  "summary": "On 11 acrylic swatches (Zenodo 18957350), the display’s pigment curve scored 2.53 ΔE, simple mix 2.53 and leaving the exposed colour alone 2.53. Lower is closer to the UV-filtered patch. The slider was fitted on the other ten each time."
 }

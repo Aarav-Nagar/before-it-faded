@@ -65,9 +65,23 @@ The **exploratory comparisons** below estimate the missing coordinates from ligh
 | **`Covered` → `Uncovered`: White-ground (0.88) K-M** | 4.90 | 5.21 | 7.45 | global dose `f` |
 | **`Covered` → `Uncovered`: No change** | 4.87 | 5.17 | 7.42 | 0 |
 
+## 5. The two methods that draw the paintings
+
+Section 4 predicts fading. This test runs the other way and uses the same two drawing methods as the site. One strength, 0 to 100% in 1% steps, is chosen on ten swatches and applied to the exposed patch of the eleventh. The target is that swatch's UV-filtered patch.
+
+| Method | Strength chosen, all 11 rounds | Mean $\Delta E$ | Median $\Delta E$ | Largest $\Delta E$ |
+|---|---:|---:|---:|---:|
+| Leave the exposed colour alone | none | 2.53 | 2.35 | 4.64 |
+| Pigment curve | 0% | 2.53 | 2.35 | 4.64 |
+| Simple mix | 0% | 2.53 | 2.35 | 4.64 |
+
+Neither method learned an amount of red worth adding. One swatch can still improve: with the pigment curve at 50%, error on sample 10 falls from 1.39 to 1.33, while on sample 6 it rises from 0.57 to 1.14. The [paint test](https://aarav-nagar.github.io/before-it-faded/#swatchTest) on the site lets you try both.
+
+The median here is 2.35 and in section 1 it is 2.34, because this test starts from colours converted to sRGB and back.
+
 ## Interpretation
 
-The original single-parameter test pulled reflectance toward an assumed bright white ground (`0.88`). Opaque madder-in-acrylic paint films fade and darken toward a binder-matched matrix (`g` calibrated out-of-sample in blind LOOCV above), which cuts cross-validated `Covered → Uncovered` error from `4.87 ΔE` to `2.63 ΔE` and beats naive sRGB blending (`4.06 ΔE`). Even so, the swatches are madder in acrylic rather than historical eosin/madder glazes in aged oil over oil grounds, so historical accuracy remains unverified.
+The opaque-matrix variant estimates the underlying colour instead of assuming bright white. On the measured pair, the margin over the simple fade toward white was only 0.06 ΔE on 11 swatches. This small descriptive result cannot establish a superior reconstruction of oil paintings. The covered-area comparison depends on estimated coordinates. Neither figure measures the accuracy of the displayed reconstruction.
 
 ## Directional check on *Irises*
 

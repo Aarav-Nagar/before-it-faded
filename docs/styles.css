@@ -236,7 +236,10 @@ legend { padding: 0; font-size: 13px; font-weight: 600; }
 #rotation { border-left: 3px solid #b66049; padding-left: 1em; }
 .exposure { display: block; height: 8px; background: linear-gradient(to right, #984735 var(--share), var(--paper) var(--share)); margin: 4px 0 10px; }
 #goLoan { margin: 0 0 12px; }
-@media (max-width: 900px) { #loan { scroll-margin-top: min(44vh, 65vw); } }
+@media (max-width: 900px) {
+  #loan { scroll-margin-top: 12px; }
+  .wall { transform: translateY(var(--loan-shift, 0)); }
+}
 #loan { min-width: 0; padding: 14px; border: 1px solid var(--ink); margin: 0 0 18px; }
 #loan legend { font: 400 18px var(--serif); padding: 0 6px; }
 #loan output { font: 14px var(--mono); }
@@ -246,4 +249,12 @@ legend { padding: 0; font-size: 13px; font-weight: 600; }
 #priorDose, #loanLux { box-sizing: border-box; display: block; width: 100%; padding: 8px; background: transparent; border: 1px solid var(--ink); }
 #loan #doseExample, #loan #loanBaseline { margin: 6px 0 16px; }
 #loan button { margin: 2px 0; max-width: 100%; }
-#loan #fitLight { background: var(--ink); color: var(--paper); }
+#loan #tryDim { background: var(--ink); color: var(--paper); }
+#loan #dimCheck { margin-bottom: 6px; }
+#swatchTest { padding: 14px; min-width: 0; margin: 0 0 1.5rem; border: 1px solid var(--ink); max-width: 42rem; }
+#swatchTest legend { font: 400 21px var(--serif); }
+#swatchTest .row { display: flex; gap: 14px; flex-wrap: wrap; }
+#swatchTest p { margin: .6rem 0; }
+#swatchTest button { max-width: 100%; white-space: normal; }
+.testChips { display: grid; gap: 6px; grid-template-columns: repeat(3, minmax(0,1fr)); margin: .9rem 0; font-size: 13px; }
+.testChips i { display: block; height: 52px; border: 1px solid var(--line, #999); margin-bottom: 3px; }
