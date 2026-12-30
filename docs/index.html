@@ -49,8 +49,7 @@
         <div class="row model-row">
           <label class="model-pick" for="modelMode">Reconstruction model <select id="modelMode"><option value="glaze" selected>Pigment curve (Kubelka-Munk)</option><option value="blend">Simple sRGB mix (comparison)</option></select></label>
         </div>
-        <p class="hint" id="modelDiff"></p>
-        <p class="hint">When we tested both methods on real paint, each chose to add nothing. <a href="#swatchTest">Try to beat that result.</a></p>
+        <p class="hint">The earlier colour is our estimate. Change its strength in the notes on this painting. <a href="#swatchTest">See how we tested it.</a></p>
       </div>
 
       <div id="lightControls" hidden>
@@ -153,6 +152,7 @@
         <li>For your own light, doses come from the Canadian Conservation Institute. We assume colorant is lost exponentially.</li>
       </ol>
       <p>Our pigment curve barely improved on doing nothing when adjusted separately for each swatch. Its average error was 2.52 ΔE against 2.53 unchanged. A different calculation that reverses a mix with white reached 1.73. That comparison lets each method see the answer.</p>
+      <p id="modelDiff"></p>
       <p>The test above uses the two drawing methods in this app, with only measured patches. Its simple mix adds dye colour. The 1.73 result instead removes white. Neither result tells us exactly how a lost brushstroke looked.</p>
     </div>
     <div>

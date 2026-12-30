@@ -1,10 +1,10 @@
 # Before It Faded
 
-**The wall behind Van Gogh's *Irises* used to be pink. Drag a line across the painting to see it.**
+**Van Gogh called the wall behind his *Irises* pink. Today it looks almost white. Drag a line across the painting to see one possible version of what he saw.**
 
 [**Open the site**](https://aarav-nagar.github.io/before-it-faded/) · [How it works](METHOD.md) · [How well it works](VALIDATION.md)
 
-Choose **Try your own light** and then **Plan a gallery loan**. A 30-day show at 5,000 lux fits just three full days under the example budget. Compare 50 lux to keep all 240 hours, then try 625 and 626 lux to find the boundary. Add 80,000 lux-hours for a previous loan. The ceiling drops to 291 lux. This exercise compares light doses only. It cannot set a safe light level.
+Drag the line first, then change how strong the pink was. Next, choose **Test gallery lighting** and **50 years** to watch new paint fade in two rooms.
 
 ![Irises: a pink reconstruction on the left, the museum photo today on the right](docs/screenshot.png)
 
@@ -14,10 +14,11 @@ Some old paints fade in light. Before It Faded takes three famous flower paintin
 
 - **Drag the line** to compare then and now, or switch the **Reconstruction model** (`Kubelka-Munk` vs. `Simple sRGB mix`) to see live CIELAB $\Delta E$ model uncertainty.
 - **Change our guess.** Scientists found the red dye but not how strong it was, so you can set the strength yourself.
-- **Try your own light.** Hang the paint in a dim gallery or by a bright window, then skip ahead 10 years.
+- **Test gallery lighting.** Hang the paint in a dim gallery or by a bright window, then skip ahead 10 years.
+- **Plan a gallery loan.** A 30-day show at 5,000 lux fits just three full days under the example budget. Compare 50 lux to keep all 240 hours, then try 625 and 626 lux to find the boundary. Add 80,000 lux-hours for a previous loan. The ceiling drops to 291 lux. This exercise compares light doses only. It cannot set a safe light level.
 - **See what is known.** Each change says what was measured and what we estimated.
 
-## How do we know it was pink?
+## Why we think it was pink
 
 Van Gogh wrote about a "pink background", [The Met says](https://www.metmuseum.org/art/collection/search/436528), and conservators found a red dye in the paint that is left. The Met's researchers made their own digital version in 2015. This site lets anyone change the guesses.
 
