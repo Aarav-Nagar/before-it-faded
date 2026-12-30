@@ -264,30 +264,60 @@ function renderLoan() {
   const num = n => n.toLocaleString('en-US');
   $('daysText').textContent = days + (days === 1 ? ' day' : ' days');
   $('openingText').textContent = hours + (hours === 1 ? ' hour' : ' hours');
-  if (!$('priorDose').validity.valid) {
-    $('plan').textContent = 'Enter the earlier dose in whole lux-hours from 0 to 1,000,000,000.';
-    $('fitLoan').hidden = true;
+  const setting = $('loanLux');
+  const rooms = [dim, bright].join('/');
+  if (setting.dataset.rooms !== rooms) {
+    setting.dataset.rooms = rooms;
+    setting.max = bright;
+    setting.value = bright;
+  }
+  const lux = setting.valueAsNumber;
+  const update = value => {
+    setting.value = value;
+    renderLoan();
+    setting.focus({ preventScroll: true });
+  };
+  $('resetLight').hidden = lux === bright;
+  $('resetLight').onclick = () => update(bright);
+  $('fitLoan').hidden = $('fitLight').hidden = true;
+  $('loanBaseline').textContent = 'Choose a whole number from 1 to ' + num(bright) + ' lux.';
+  if (!$('priorDose').validity.valid || !setting.validity.valid) {
+    $('plan').textContent = !$('priorDose').validity.valid ?
+      'Enter the earlier dose in whole lux-hours from 0 to 1,000,000,000.' :
+      'Enter a whole lux value in the range above.';
     return;
   }
-  const { budget, requested, maxDays, maxLux } = core.loanPlan(dim, bright, days, hours, prior);
+  const { budget, requested, maxDays, threshold, roomHours, viewingHours, gainedHours, totalHours } =
+    core.compareLoan(dim, bright, lux, days, hours, prior);
   const over = requested > budget;
-  const minutes = Math.floor(budget * 60 / (bright * days));
-  const alternate = [
-    maxLux ? 'dim to ' + num(maxLux) + ' lux or less' : '',
-    minutes ? 'use the current light for at most ' + num(minutes) + ' minutes per day' : '',
-  ].filter(Boolean);
-  const counter = alternate.length ? 'Keep the dates and ' + alternate.join(' or ') + '.' :
-    'No whole-lux or whole-minute schedule fits these dates. Consider a reproduction.';
-  const balance = prior > annual ? 'Earlier exposure already exceeds this year’s comparison dose by ' + num(prior - annual) + ' lux-hours. ' :
-    'Before this loan, ' + num(budget) + ' of ' + num(annual) + ' lux-hours remain. ';
-  const access = over && maxDays >= 1 && maxLux ?
-    ' Dimming keeps all ' + num(days * hours) + ' viewing hours. Shortening to ' + num(maxDays) +
-    (maxDays === 1 ? ' day' : ' days') + ' at the current light keeps ' + num(maxDays * hours) + '.' : '';
-  $('plan').textContent = balance + (budget === 0 ?
-    'There is no exposure left for the original. Consider a reproduction for this loan.' :
-    'At ' + num(bright) + ' lux, your loan uses ' + num(requested) +
-    ' lux-hours. ' + (over ? num(requested - budget) + ' over budget. ' + counter + access :
-    num(budget - requested) + ' lux-hours left in the annual budget.'));
+  const duration = n => num(n) + (n === 1 ? ' hour' : ' hours');
+  const dose = n => num(n) + (n === 1 ? ' lux-hour' : ' lux-hours');
+  $('loanBaseline').textContent = 'At the room’s ' + num(bright) + ' lux, ' + num(roomHours) +
+    ' of ' + duration(totalHours) + (roomHours === 1 ? ' fits' : ' fit') + ' as full days.';
+  if (budget === 0) {
+    $('plan').textContent = (prior > annual ? 'Earlier exposure is ' + dose(prior - annual) +
+      ' over the comparison dose.' : 'The comparison dose is used up.') +
+      ' No time remains for the original. Consider a reproduction.';
+    return;
+  }
+  const access = gainedHours ? ' This keeps ' + duration(viewingHours) +
+    ' open, a gain of ' + duration(gainedHours) + ' over the room light.' : '';
+  const edge = threshold == null ? '' : ' For all ' + duration(totalHours) +
+    ', the brightest setting that fits is ' + num(threshold) + ' lux.';
+  const minutes = Math.floor(budget * 60 / (lux * days));
+  const fallback = threshold == null && over ? (minutes ?
+    ' At this light, only ' + minutes + ' min a day would fit.' :
+    ' Even 1 lux for these hours exceeds the budget. Try fewer hours or a reproduction.') : '';
+  $('plan').textContent = num(requested) + ' of ' + dose(budget) + '. ' +
+    (over ? num(requested - budget) + ' over budget.' : dose(budget - requested) + ' left.') +
+    access + edge + fallback;
+  if (threshold != null) {
+    const crossing = lux === threshold;
+    $('fitLight').hidden = false;
+    $('fitLight').textContent = crossing ? 'Try ' + num(threshold + 1) + ' lux' :
+      (lux > threshold ? 'Dim to ' : 'Raise to ') + num(threshold) + ' lux';
+    $('fitLight').onclick = () => update(threshold + (crossing ? 1 : 0));
+  }
   $('fitLoan').hidden = !over || maxDays < 1;
   $('fitLoan').textContent = 'Shorten to ' + maxDays + (maxDays === 1 ? ' day' : ' days');
   $('fitLoan').onclick = () => {
@@ -307,6 +337,7 @@ function renderSurvival() {
   $('loan').hidden = bright === dim;
   $('goLoan').hidden = bright === dim;
   if (bright !== dim) renderLoan();
+  else delete $('loanLux').dataset.rooms;
   const display = hours >= 1 ? Math.round(hours) + ' hours' : (hours * 60).toFixed(1) + ' minutes';
   const budget = $('rotation');
   budget.replaceChildren();
@@ -438,7 +469,7 @@ function wire() {
     $('days').focus({ preventScroll: true });
     $('loan').scrollIntoView({ block: 'center' });
   };
-  $('priorDose').oninput = $('days').oninput = $('opening').oninput = renderLoan;
+  $('loanLux').oninput = $('priorDose').oninput = $('days').oninput = $('opening').oninput = renderLoan;
   $('faded').oninput = (e) => { state.faded = e.target.value / 100; update(); };
   $('modelMode').onchange = (e) => { state.model = e.target.value; update(); };
   $('split').oninput = (e) => { state.split = e.target.value / 100; draw(); };

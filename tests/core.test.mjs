@@ -165,6 +165,22 @@ test('data assets and validation output are complete and consistent', () => {
   assert.ok(core.deltaE(core.rgbToLab(core.sampleLut(kmLut, sample, 1)), core.rgbToLab(core.sampleLut(blendLut, sample, 1))) > 3);
 });
 
+test('one more lux crosses the boundary without changing hours or rooms', () => {
+  for (const [prior, edge] of [[0, 625], [80000, 291], [149760, 1]]) {
+    const at = core.compareLoan(50, 5000, edge, 30, 8, prior);
+    const over = core.compareLoan(50, 5000, edge + 1, 30, 8, prior);
+    assert.equal(at.threshold, edge);
+    assert.ok(at.requested <= at.budget && over.requested > at.budget);
+    assert.equal(at.viewingHours, 240);
+    assert.equal(at.gainedHours, 240 - at.roomHours);
+    assert.equal(over.roomHours, at.roomHours);
+  }
+  assert.equal(core.compareLoan(50, 5000, 625, 30, 8).gainedHours, 216);
+  assert.equal(core.compareLoan(50, 5000, 626, 30, 8).requested - 150000, 240);
+  assert.equal(core.compareLoan(50, 5000, 1, 30, 8, 149761).threshold, null);
+  assert.equal(core.compareLoan(50, 5000, 5000, 3, 8).threshold, null);
+});
+
 test('a loan fits the dim room budget for whole days only', () => {
   assert.deepEqual(core.loanPlan(50, 5000, 30, 8), { budget: 150000, requested: 1200000, maxDays: 3, maxLux: 625 });
   for (const bright of [200, 500, 5000]) for (const hours of [1, 8, 24]) {

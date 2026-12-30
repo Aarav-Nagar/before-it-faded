@@ -10,6 +10,7 @@ Runs:
 """
 import functools
 import http.server
+import os
 import pathlib
 import sys
 import threading
@@ -86,7 +87,7 @@ def main():
             assert renderer_kind in ('webgl2', 'canvas'), f'unexpected renderer: {renderer_kind}'
 
             # Save clean desktop screenshot (1600x1067) of Irises reconstruction
-            page.screenshot(path=DOCS / 'screenshot.png')
+            page.screenshot(path=os.environ.get('GALLERY_SCREENSHOT', str(DOCS / 'screenshot.png')))
 
             # Verify validation line loaded real data, not placeholder
             val_text = page.locator('#validationLine').inner_text()
@@ -138,6 +139,26 @@ def main():
             assert page.locator('#yearsText').inner_text() == '151 years'
 
             assert page.locator('#rightTag').inner_text() == 'By a window'
+            assert page.input_value('#loanLux') == '5000'
+            assert '24 of 240' in page.inner_text('#loanBaseline')
+            page.click('#fitLight')
+            assert page.input_value('#loanLux') == '625'
+            assert 'a gain of 216 hours' in page.inner_text('#plan')
+            page.click('#fitLight')
+            assert '240 over budget' in page.inner_text('#plan')
+            page.click('#resetLight')
+            page.click('#fitLoan')
+            assert '30,000 lux-hours left' in page.inner_text('#plan')
+            page.locator('#days').fill('30')
+            page.fill('#priorDose', '80000')
+            assert '291 lux' in page.inner_text('#fitLight')
+            page.fill('#loanLux', '0')
+            assert not page.is_visible('#fitLight') and not page.is_visible('#fitLoan')
+            page.click('#resetLight')
+            page.fill('#priorDose', '150001')
+            assert '1 lux-hour over' in page.inner_text('#plan')
+            assert not page.is_visible('#fitLight')
+            page.fill('#priorDose', '0')
             page.select_option('#luxLeft', '5000')
             page.select_option('#luxRight', '0')
             page.uncheck('#uv')

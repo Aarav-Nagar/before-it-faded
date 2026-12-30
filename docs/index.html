@@ -104,9 +104,14 @@
         <input id="days" type="range" min="1" max="365" value="30">
         <label for="opening">Lights on each day · <output id="openingText" for="opening"></output></label>
         <input id="opening" type="range" min="1" max="24" value="8">
+        <label for="loanLux">Loan lighting (lux)</label>
+        <input id="loanLux" type="number" min="1" step="1" inputmode="numeric" required aria-describedby="loanBaseline">
+        <p id="loanBaseline" class="hint"></p>
         <p id="plan" role="status"></p>
+        <button type="button" id="fitLight" hidden>Dim the lights</button>
         <button type="button" id="fitLoan">Fit the light budget</button>
-        <p class="hint">The budget matches 3,000 hours in the dimmer room, with dark storage for the rest of the year. It is a comparison, not a safe exposure limit. It does not change the painting above.</p>
+        <button type="button" id="resetLight" hidden>Restore room light</button>
+        <p class="hint">This compares a loan with 3,000 hours in the dimmer room and dark storage the rest of the year. It sets no safe exposure limit. The loan controls leave the painting above unchanged.</p>
       </fieldset>
       <p id="survivalIntro"></p>
       <ul id="swatches"></ul>

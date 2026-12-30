@@ -53,6 +53,18 @@ export function spectrumToRgb(R, offset = 0) {
   return [toGamma(clamp(r)), toGamma(clamp(g)), toGamma(clamp(b))];
 }
 
+// Hold the dates and hours fixed. The room is the control, not a second loan.
+export function compareLoan(dim, room, setting, days, opening, priorDose = 0) {
+  const base = loanPlan(dim, room, days, opening, priorDose);
+  const plan = loanPlan(dim, setting, days, opening, priorDose);
+  const hours = p => Math.min(days, p.maxDays) * opening;
+  const threshold = plan.maxLux >= 1 && plan.maxLux < room ? plan.maxLux : null;
+  return {
+    ...plan, threshold, roomHours: hours(base), viewingHours: hours(plan),
+    gainedHours: hours(plan) - hours(base), totalHours: days * opening,
+  };
+}
+
 export function spectrumToXyz(R) {
   return [0, 1, 2].map((c) => weights.reduce((a, w, i) => a + w[c] * R[i], 0) / sumY);
 }
